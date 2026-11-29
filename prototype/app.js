@@ -1835,6 +1835,21 @@
     $('#newChat').addEventListener('click', () => setTimeout(() => replayFlow(promo), 50))
   }
 
+  // ---------- Sidebar sections: Workspace and Recents collapse from their label ----------
+  $$('.sb-label').forEach((l) => {
+    const key = 'revolte.sb.' + l.textContent.trim()
+    const set = (open) => {
+      l.setAttribute('aria-expanded', open)
+      l.nextElementSibling.classList.toggle('collapsed', !open)
+    }
+    try { if (localStorage.getItem(key) === '0') set(false) } catch (e) {}
+    l.addEventListener('click', () => {
+      const open = l.getAttribute('aria-expanded') !== 'true'
+      set(open)
+      try { localStorage.setItem(key, open ? '1' : '0') } catch (e) {}
+    })
+  })
+
   // ---------- Switches ----------
   // Every tab switch and segmented control shares one feel: a soft track and a single raised
   // thumb that slides (and resizes) to whichever option is active.
