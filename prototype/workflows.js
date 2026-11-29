@@ -936,13 +936,6 @@
           <p>Practical flows across building, reviewing, testing and security. Each one opens in the builder, ready to run.</p>
           <label class="wb-hero-search wb-t3-big">${ic('w-search', 17)}<input id="wfTplQ" placeholder="Search ${TEMPLATES.length} templates by name, tool or team" value="${esc(W.q)}" autocomplete="off" />${W.q ? `<button class="icon-btn" id="wfClearQ2" aria-label="Clear search">${ic('close', 12)}</button>` : '<kbd>/</kbd>'}</label>
         </div>
-        ${
-          browsing
-            ? `<section class="wb-t3-sec"><h2>Collections</h2><div class="wb-cols">${COLLECTIONS.map(
-                (c) => `<button class="wb-col" data-pill="${c.cat}" data-cat="${c.cat}"><span class="wb-col-k">Collection · ${TEMPLATES.filter((t) => t.tag === c.cat).length} templates</span><b>${c.name}</b><span class="wb-col-s">${c.sub}</span><span class="wb-col-go">Browse collection ${ic('right', 12)}</span></button>`
-              ).join('')}</div></section>`
-            : ''
-        }
         <section class="wb-t3-sec">
           <div class="wb-t3-head"><h2>${browsing ? 'All templates' : cur === 'All' ? 'Results' : cur}<span>${items.length}</span></h2>${W.cats.length ? `<button class="wb-fchip" data-pill="All" aria-label="Show all templates">${cur}${ic('close', 11)}</button>` : ''}<span class="grow"></span>
             ${dd('sort', 'Sort', SORTS.find(([k]) => k === W.sort)[1], W.dd === 'sort', SORTS.map(([k, l]) => `<button type="button" role="menuitemradio" aria-checked="${W.sort === k}" data-sort-pick="${k}">${l}${W.sort === k ? ic('check', 13) : ''}</button>`).join(''))}
