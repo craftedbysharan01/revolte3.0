@@ -278,7 +278,6 @@
     $('#wfxTitle').innerHTML = `
       <label class="wb-name" data-tip="Rename">
         <input id="wfName" value="${esc(W.name)}" placeholder="${esc(W.nodes.length ? autoName() : 'Untitled workflow')}" aria-label="Workflow name" spellcheck="false" />
-        ${ic('w-pencil', 12)}
       </label>
       ${status}
       ${W.saved ? `<span class="wb-sub">${W.published ? `Live · version ${W.published}` : 'Draft · not published yet'}</span>` : ''}`
