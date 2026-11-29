@@ -3707,3 +3707,21 @@ kbd.k {
 .pf-btn:hover { background: var(--hover); }
 .superseded .plan-file { opacity: 0.65; }
 @media (prefers-reduced-motion: reduce) { .plan-file:hover .pf-folder { transform: none; } }
+
+/* Machine size matches the region picker: same height, border and icon-label-detail rhythm, S/M/L on the right. */
+.mrow {
+  height: 38px;
+  gap: 8px;
+  margin-top: 0;
+  padding: 0 3px 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+.mrow-ic { color: var(--muted-foreground); flex: none; }
+.mcopy { flex-direction: row; align-items: baseline; gap: 8px; }
+.mcopy b { white-space: nowrap; }
+.mcopy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msz { padding: 2px; gap: 1px; border-radius: 6px; background: rgba(var(--ov), 0.04); border: 0; }
+.msz button { width: 28px; height: 26px; border-radius: 5px; font-family: inherit; font-size: 12px; font-weight: 500; }
+.msz button[aria-checked='true'] { background: rgba(var(--ov), 0.12); }
