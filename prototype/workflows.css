@@ -813,3 +813,9 @@
 .wb-t3-hero { padding: 44px 0 32px; }
 .wb-t3-hero h1 { font-size: 24px; line-height: 30px; letter-spacing: -0.015em; }
 .wb-t3-hero p { margin: 6px 0 22px; font-size: 14px; }
+
+/* Category tabs on the "All templates" row (the same sliding-thumb switch as the rest of the app). */
+.wb-cat-tabs button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; }
+.wb-cat-tabs button span { font-size: 11px; color: var(--disabled-foreground); font-variant-numeric: tabular-nums; }
+.wb-cat-tabs button.on span { color: var(--subtle-foreground); }
+@media (max-width: 600px) { .wb-cat-tabs { max-width: 100%; overflow-x: auto; } }

@@ -940,7 +940,9 @@
           <label class="wb-hero-search wb-t3-big">${ic('w-search', 17)}<input id="wfTplQ" placeholder="Search ${TEMPLATES.length} templates by name, tool or team" value="${esc(W.q)}" autocomplete="off" />${W.q ? `<button class="icon-btn" id="wfClearQ2" aria-label="Clear search">${ic('close', 12)}</button>` : '<kbd>/</kbd>'}</label>
         </div>
         <section class="wb-t3-sec">
-          <div class="wb-t3-head"><h2>${browsing ? 'All templates' : cur === 'All' ? 'Results' : cur}<span>${items.length}</span></h2>${W.cats.length ? `<button class="wb-fchip" data-pill="All" aria-label="Show all templates">${cur}${ic('close', 11)}</button>` : ''}<span class="grow"></span>
+          <div class="wb-t3-head"><div class="wb-seg wb-cat-tabs" id="wfCatTabs" role="tablist" aria-label="Category">${['All', ...CATS]
+            .map((c) => `<button role="tab" aria-selected="${cur === c}" class="${cur === c ? 'on' : ''}" data-pill="${c}">${c}<span>${c === 'All' ? TEMPLATES.length : TEMPLATES.filter((t) => t.tag === c).length}</span></button>`)
+            .join('')}</div><span class="grow"></span>
             ${dd('sort', 'Sort', SORTS.find(([k]) => k === W.sort)[1], W.dd === 'sort', SORTS.map(([k, l]) => `<button type="button" role="menuitemradio" aria-checked="${W.sort === k}" data-sort-pick="${k}">${l}${W.sort === k ? ic('check', 13) : ''}</button>`).join(''))}
           </div>
           <div class="wb-t3-grid">${
@@ -965,6 +967,7 @@
     if (more) more.onclick = () => ((W.showAll = true), renderTemplates())
     const clr2 = $('#wfClearQ2')
     if (clr2) clr2.onclick = (e) => (e.preventDefault(), (W.q = ''), renderTemplates(), $('#wfTplQ').focus())
+    slideThumb($('#wfCatTabs'), (c) => c.classList.contains('on'))
     $$('[data-pill]', body).forEach(
       (b) =>
         (b.onclick = () => {
