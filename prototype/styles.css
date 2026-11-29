@@ -3824,3 +3824,8 @@ kbd.k {
 .plan-doc > ul.checks li { position: relative; padding-left: 22px; }
 .plan-doc > ul.checks li::before { content: ''; position: absolute; left: 2px; top: 4px; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--border); }
 .plan-doc table + p { margin-top: 14px; }
+
+/* Field labels sit close to their control. */
+.modal .field { gap: 6px; }
+.modal .flabel { line-height: 18px; }
+.mcopy { gap: 0; line-height: 17px; }
