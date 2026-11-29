@@ -3833,3 +3833,32 @@ kbd.k {
 /* Follow Revolte: a filled blue pill so it reads as the one action in the code bar. */
 .follow { border: 0; background: #5b7cff; color: #fff; font-weight: 500; transition: background-color 150ms ease; }
 .follow:hover { background: #7090ff; }
+
+/* ---- plan.md typography: a readable document with a clear title / section / sub-section scale ---- */
+.plan-doc .md { max-width: 680px; padding: 18px 4px 8px; font-size: 13.5px; line-height: 22px; color: var(--muted-foreground); }
+.plan-doc .md h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; color: var(--foreground); }
+.plan-doc .md .md-meta { margin: 4px 0 0; font-size: 12.5px; line-height: 18px; color: var(--subtle-foreground); }
+.plan-doc .md h2 {
+  margin: 28px 0 10px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.plan-doc .md h1 + .md-meta + h2 { margin-top: 20px; }
+.plan-doc .md h3 { margin: 16px 0 4px; font-size: 13.5px; line-height: 20px; font-weight: 600; color: var(--foreground); }
+.plan-doc .md h2 + h3 { margin-top: 0; }
+.plan-doc .md p { margin: 0 0 10px; }
+.plan-doc .md table { margin: 2px 0 10px; font-size: 13px; line-height: 19px; }
+.plan-doc .md th { background: rgba(var(--ov), 0.035); font-size: 12px; font-weight: 500; color: var(--subtle-foreground); }
+.plan-doc .md th:first-child { border-top-left-radius: 10px; }
+.plan-doc .md th:last-child { border-top-right-radius: 10px; }
+.plan-doc .md td { color: var(--foreground); }
+.plan-doc .md ul { margin: 0 0 10px; padding-left: 18px; }
+.plan-doc .md ul li + li { margin-top: 4px; }
+.plan-doc .md ul.checks { list-style: none; padding-left: 0; }
+.plan-doc .md ul.checks li { position: relative; padding-left: 24px; }
+.plan-doc .md ul.checks li::before { content: ''; position: absolute; left: 2px; top: 5px; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--border); }
+.plan-doc .md h2 { margin-top: 20px; padding-top: 18px; }

@@ -617,37 +617,44 @@
       <div class="doc-head"><span class="doc-name">${PLAN_FOLDER_SM}plan.md <em>v${version}</em></span><span class="grow"></span>
         <button class="icon-btn" id="planCopy" aria-label="Copy plan">${ic('copy')}</button>
         <button class="icon-btn" id="planClose" aria-label="Close plan">${ic('close')}</button></div>
-      <h3>Summary</h3>
-      <p>Build an internal dashboard that lists webhook deliveries from the last 24 hours, retries failed ones with exponential backoff and alerts on-call when the last attempt fails. Tasks: ${tasks.length} · Estimated effort: about 2 minutes.</p>
-      <h3>Background</h3>
+      <article class="md">
+      <h1>Webhook delivery dashboard</h1>
+      <p class="md-meta">Plan v${version} · ${tasks.length} tasks · about 2 minutes · Waiting for approval</p>
+      <h2>Summary</h2>
+      <p>Build an internal dashboard that lists webhook deliveries from the last 24 hours, retries failed ones with exponential backoff and alerts on-call when the last attempt fails.</p>
+      <h2>Background</h2>
       <p>Webhook failures are only noticed when a customer reports a missing event. The repository already sends webhooks but keeps no delivery history, so there is nothing to look at or retry from.</p>
-      <h3>Decisions</h3>
+      <h2>Decisions</h2>
       <table><tr><th>Question</th><th>Answer</th></tr>
         ${QUESTIONS.map((q, i) => `<tr><td>${esc(q.q)}</td><td>${esc(answers[i])}</td></tr>`).join('')}</table>
-      <h3>Scope</h3>
+      <h2>Scope</h2>
       <table><tr><th>In scope</th><th>Out of scope</th></tr>
         <tr><td>Deliveries list with status and attempts</td><td>Editing webhook endpoints</td></tr>
         <tr><td>Retry with backoff, capped at 6 hours</td><td>Replaying delivered events</td></tr>
         <tr><td>On-call alert after the last attempt</td><td>Alert routing rules</td></tr></table>
-      <h3>Sub-tasks</h3>
+      <h2>Sub-tasks</h2>
       <table><tr><th>#</th><th>Task</th><th>Area</th><th>Effort</th><th>Depends on</th></tr>
         ${tasks.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.t)}</td><td>${t.area}</td><td>${t.effort}</td><td>${t.after}</td></tr>`).join('')}</table>
-      <h3>Proposed changes</h3>
+      <h2>Proposed changes</h2>
       <table><tr><th>File</th><th>Action</th></tr>
         ${files.map((f) => `<tr><td class="mono">${f}</td><td>${FILES[f].some((l) => l.p === 0) ? 'Edit' : 'New'}</td></tr>`).join('')}</table>
-      <p><b>Design direction:</b> a quiet operations view. Status and attempts lead, and failures stand out without alarm colours everywhere.</p>
-      <p><b>Technical approach:</b> a background job retries with exponential backoff. The dashboard reads delivery records, and the alert fires once, after the final attempt.</p>
-      <h3>Risks &amp; assumptions</h3>
+      <h2>Approach</h2>
+      <h3>Design direction</h3>
+      <p>A quiet operations view. Status and attempts lead, and failures stand out without alarm colours everywhere.</p>
+      <h3>Technical approach</h3>
+      <p>A background job retries with exponential backoff. The dashboard reads delivery records, and the alert fires once, after the final attempt.</p>
+      <h2>Risks &amp; assumptions</h2>
       <ul>
         <li>Seeded sample data stands in for real deliveries until a live source is connected.</li>
         <li>On-call is reached by email; paging tools are out of scope.</li>
       </ul>
-      <h3>Verification plan</h3>
+      <h2>Verification plan</h2>
       <ul class="checks">
         <li>Tests, type-check and lint pass.</li>
         <li>A failed delivery retries on schedule and stops after the last attempt.</li>
         <li>The preview shows the deliveries list and responds over HTTP.</li>
-      </ul>`
+      </ul>
+      </article>`
     $('#planClose').onclick = closePlan
     $('#planCopy').onclick = () => toast('Plan copied')
   }
