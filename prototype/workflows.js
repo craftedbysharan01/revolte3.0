@@ -66,6 +66,10 @@
       nodes: () => [Object.assign(trig('event'), { event: 'Issue is created' }), agent('developer'), agent('qa'), act('github'), act('jira')] },
     { id: 't14', tag: 'Review', by: 'Design systems', uses: 280, name: 'Design review gate', sub: 'Review UI changes against the design system and get sign-off in Jira',
       nodes: () => [trig('manual'), agent('reviewer'), appr('Sign off the UI changes'), act('jira', 'Add a comment to the issue')] },
+    { id: 't15', tag: 'Test', by: 'QA guild', uses: 410, name: 'Flaky test hunter', sub: 'Rerun the suite overnight, find tests that flip and open a PR that steadies them',
+      nodes: () => [sched('Every day at 9:00'), agent('qa'), agent('developer'), act('github')] },
+    { id: 't16', tag: 'Ops', by: 'Platform team', uses: 300, name: 'Incident triage', sub: 'When an incident ticket lands, gather logs, suggest a cause and post it to the issue',
+      nodes: () => [Object.assign(trig('event'), { event: 'Issue gets a label' }), agent('developer'), act('jira', 'Add a comment to the issue')] },
   ]
 
   // ---------------------------------------------------------------- State
@@ -899,11 +903,10 @@
   // Template card: icon tile, title, one-line summary, two tags (type + category).
   function tplCard(t) {
     const steps = t.nodes()
-    return `<button class="wb-t3" data-tpl="${t.id}" data-cat="${t.tag}">
-      <span class="wb-t3-tile">${ic(nodeIcon(steps[0]), 16)}</span>
+    return `<button class="wb-t4" data-tpl="${t.id}" data-cat="${t.tag}">
+      <span class="wb-t4-top"><span class="wb-t3-tile">${ic(nodeIcon(steps[0]), 14)}</span><span class="wb-t4-cat">${t.tag}</span></span>
       <b>${esc(t.name)}</b>
       <small>${esc(t.sub)}</small>
-      <span class="wb-t3-tags"><em>${steps.length} steps</em><em class="cat">${t.tag}</em></span>
     </button>`
   }
   const COLLECTIONS = [
@@ -941,9 +944,9 @@
             ${dd('sort', 'Sort', SORTS.find(([k]) => k === W.sort)[1], W.dd === 'sort', SORTS.map(([k, l]) => `<button type="button" role="menuitemradio" aria-checked="${W.sort === k}" data-sort-pick="${k}">${l}${W.sort === k ? ic('check', 13) : ''}</button>`).join(''))}
           </div>
           <div class="wb-t3-grid">${
-            items.length ? items.slice(0, W.showAll ? items.length : 12).map(tplCard).join('') : `<p class="wb-none">No templates match. <button class="linkish" id="wfClearQ">Clear search and filters</button></p>`
+            items.length ? items.slice(0, W.showAll ? items.length : 16).map(tplCard).join('') : `<p class="wb-none">No templates match. <button class="linkish" id="wfClearQ">Clear search and filters</button></p>`
           }</div>
-          ${items.length > 12 && !W.showAll ? `<div class="wb-more"><button class="btn secondary" id="wfShowAll">Show ${items.length - 12} more</button></div>` : ''}
+          ${items.length > 16 && !W.showAll ? `<div class="wb-more"><button class="btn secondary" id="wfShowAll">Show ${items.length - 16} more</button></div>` : ''}
         </section>
       </div>`
     hydrate(body)
