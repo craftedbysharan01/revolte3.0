@@ -3775,3 +3775,7 @@ kbd.k {
 /* Code tab while Revolte writes keeps its blue tint, layered over the track. */
 .ptabs.has-thumb > .ptab.live { background: rgba(111, 143, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(111, 143, 255, 0.4); }
 @media (prefers-reduced-motion: reduce) { .has-thumb > .thumb { transition: opacity 150ms ease; } }
+
+/* Pane tabs: no track behind them, only the sliding thumb glides under the active tab. */
+.ptabs.has-thumb { padding: 0; background: none; box-shadow: none; border-radius: 0; }
+.ptabs.has-thumb > .thumb { border-radius: 8px; }
