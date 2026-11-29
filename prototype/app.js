@@ -117,6 +117,7 @@
 
   function goHome() {
     if (S.run) S.run.cancelled = true
+    clearDeployNudge()
     S.run = null
     undock()
     S.awaiting = null
@@ -1377,8 +1378,29 @@
       .map(([n, l]) => `<button class="icon-btn" data-soon="This action" aria-label="${l}" data-tip="${l}">${ic(n, 14)}</button>`)
       .join('')}</div>`)
     revealPreview()
+    // After half a minute with the preview, a quiet nudge towards Deploy.
+    sleep(30000, run).then(deployNudge, () => {})
     await sleep(1800, run)
     showWorkflowCard()
+  }
+
+  // ---- Deploy nudge: a soft ring on the Deploy button plus a small hint under it. Shown once per chat.
+  function clearDeployNudge() {
+    $('#deploy').classList.remove('nudge')
+    $$('.deploy-hint').forEach((n) => n.remove())
+  }
+  function deployNudge() {
+    if (shell.dataset.pane === 'closed' || shell.dataset.view === 'home' || $('.deploy-hint')) return
+    const btn = $('#deploy')
+    btn.classList.add('nudge')
+    const hint = h(`<div class="deploy-hint" role="status">
+      <span class="dh-copy"><b>Looks good?</b> Put it live with one click.</span>
+      <button class="btn primary dh-go" data-soon="Deploy">${ic('f-deploy', 13)}Deploy</button>
+      <button class="icon-btn dh-x" aria-label="Dismiss" data-tip="Dismiss">${ic('close', 12)}</button>
+    </div>`)
+    $('.pane-head').appendChild(hint)
+    hint.addEventListener('click', (e) => e.target.closest('.dh-x, .dh-go') && clearDeployNudge())
+    btn.addEventListener('click', clearDeployNudge, { once: true })
   }
 
   // After the preview: offer to turn this chat into a workflow. Reuses the home page's animation.
@@ -1419,6 +1441,7 @@
 
   function startChat(prompt) {
     if (S.run) S.run.cancelled = true
+    clearDeployNudge()
     clock.tickers.clear()
     const run = (S.run = { cancelled: false })
     Object.assign(S, { tab: 'overview', immersive: false, building: false, previewReady: false, planOpen: false, awaiting: null })
