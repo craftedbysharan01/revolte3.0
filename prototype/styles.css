@@ -3903,17 +3903,5 @@ kbd.k {
 #paneOpen.has-dot::after { box-shadow: 0 0 0 2px var(--background); }
 @media (max-width: 760px) { .pane-resize { display: none; } }
 
-/* Workflows promo hangs from the composer like a tray: tucked under its bottom edge, slightly inset. */
-#homeComposer { z-index: 2; }
-.promo-wrap { position: relative; z-index: 1; margin-top: -27px; }
-.promo-wrap > .promo {
-  height: 138px;
-  margin: 0 14px;
-  padding-top: 8px;
-  border-top: 0;
-  border-radius: 0 0 16px 16px;
-}
-.promo-wrap.gone > .promo { height: 0; padding-top: 0; }
-
 /* Live tab: the pinging dot follows the word, not between icon and text. */
 .ptab.live .ptab-live { flex-direction: row-reverse; }
