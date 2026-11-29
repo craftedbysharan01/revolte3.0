@@ -808,3 +808,8 @@
 @media (max-width: 1100px) { .wb-t3-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 800px) { .wb-t3-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .wb-t3-grid { grid-template-columns: 1fr; } }
+
+/* Hero title matches the home title size; shorter subtitle sits closer. */
+.wb-t3-hero { padding: 44px 0 32px; }
+.wb-t3-hero h1 { font-size: 24px; line-height: 30px; letter-spacing: -0.015em; }
+.wb-t3-hero p { margin: 6px 0 22px; font-size: 14px; }
