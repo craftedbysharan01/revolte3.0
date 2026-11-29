@@ -24,22 +24,49 @@
     { id: 'web', name: 'Revolte web', apps: [{ id: 'web-app', name: 'webhook-dashboard', repo: 'revolte/webhook-dashboard' }, { id: 'web-docs', name: 'docs-site', repo: 'revolte/docs' }] },
     { id: 'sample', name: 'Sample project', apps: [{ id: 'sample-app', name: 'deploy-test', repo: 'revolte/deploy-test' }] },
   ]
-  const TEMPLATES = [
-    { id: 't1', tag: 'Build', name: 'Jira story, full flow with QA agent', sub: 'Plan and build the story with the QA agent, open a draft PR, move the Jira issue and comment on it', tools: ['w-ticket', 'f-github'],
-      nodes: () => [trig('event'), agent('qa'), action('github'), action('jira')] },
-    { id: 't2', tag: 'Build', name: 'Chat, build with QA agent, PR', sub: 'Plan and build the task with the QA agent, then open a draft PR', tools: ['f-github'],
-      nodes: () => [trig('manual'), agent('developer'), agent('qa'), action('github')] },
-    { id: 't3', tag: 'Build', name: 'Chat, build, PR', sub: 'Plan and build the task, then open a draft PR', tools: ['f-github'],
-      nodes: () => [trig('manual'), agent('developer'), action('github')] },
-    { id: 't4', tag: 'Review', name: 'Review every pull request', sub: 'When a PR opens, the code reviewer checks it and a person approves the verdict', tools: ['f-github'],
-      nodes: () => [Object.assign(trig('event'), { source: 'github' }), agent('reviewer'), approval()] },
-  ]
   let uid = 0
   const trig = (how) => ({ id: ++uid, kind: 'trigger', how, schedule: 'Every weekday at 9:00', source: 'jira', event: 'Issue moves to In progress' })
   const agent = (a) => ({ id: ++uid, kind: 'agent', agent: a, model: 'sonnet', effort: 'medium', structured: a === 'reviewer' || a === 'qa' })
   const action = (tool) => ({ id: ++uid, kind: 'action', tool, act: TOOLS[tool].actions[0], draft: true, command: '' })
   const approval = () => ({ id: ++uid, kind: 'approval', message: '', approve: 'Approve', reject: 'Reject' })
   const ifelse = () => ({ id: ++uid, kind: 'ifelse', on: 'passes' })
+  // Template library. by / uses / featured drive the gallery; nodes() builds a fresh copy each time.
+  const gh = () => Object.assign(trig('event'), { source: 'github' })
+  const sched = (when) => Object.assign(trig('schedule'), when ? { schedule: when } : {})
+  const act = (tool, a, extra) => Object.assign(action(tool), { act: a || TOOLS[tool].actions[0] }, extra || {})
+  const script = (cmd) => act('script', 'Run a command', { command: cmd })
+  const appr = (msg) => Object.assign(approval(), { message: msg })
+  const branch = (on) => Object.assign(ifelse(), { on: on || 'passes' })
+  const TEMPLATES = [
+    { id: 't1', tag: 'Build', featured: true, by: 'Revolte', uses: 2400, name: 'Jira story, full flow with QA agent', sub: 'Plan and build the story with the QA agent, open a draft PR, move the Jira issue and comment on it',
+      nodes: () => [trig('event'), agent('qa'), act('github'), act('jira')] },
+    { id: 't2', tag: 'Build', by: 'Revolte', uses: 1900, name: 'Chat, build with QA agent, PR', sub: 'Plan and build the task with the QA agent, then open a draft PR',
+      nodes: () => [trig('manual'), agent('developer'), agent('qa'), act('github')] },
+    { id: 't3', tag: 'Build', featured: true, by: 'Revolte', uses: 3100, name: 'Chat, build, PR', sub: 'Plan and build the task, then open a draft PR',
+      nodes: () => [trig('manual'), agent('developer'), act('github')] },
+    { id: 't4', tag: 'Review', featured: true, by: 'Revolte', uses: 1600, name: 'Review every pull request', sub: 'When a PR opens, the code reviewer checks it and a person approves the verdict',
+      nodes: () => [gh(), agent('reviewer'), appr('Approve the review before it is posted')] },
+    { id: 't5', tag: 'Test', by: 'QA guild', uses: 980, name: 'Nightly test run', sub: 'Run the full suite every night and open a Jira issue when something fails',
+      nodes: () => [sched('Every day at 9:00'), agent('qa'), branch('fails'), act('jira', 'Add a comment to the issue')] },
+    { id: 't6', tag: 'Test', by: 'QA guild', uses: 870, name: 'Test every pull request', sub: 'Write and run tests for each new PR, then comment with the results',
+      nodes: () => [gh(), agent('qa'), act('github', 'Comment on the pull request')] },
+    { id: 't7', tag: 'Security', by: 'Security team', uses: 640, name: 'Weekly dependency audit', sub: 'Audit dependencies every week and ask a person to approve the fixes',
+      nodes: () => [sched('Every weekday at 9:00'), script('pnpm audit --prod'), agent('reviewer'), appr('Approve the dependency fixes')] },
+    { id: 't8', tag: 'Security', by: 'Security team', uses: 520, name: 'Secrets scan on pull requests', sub: 'Scan each PR for leaked keys and block it with a comment when one is found',
+      nodes: () => [gh(), script('gitleaks detect --redact'), agent('reviewer'), branch('fails'), act('github', 'Comment on the pull request')] },
+    { id: 't9', tag: 'Review', by: 'Priya S.', uses: 430, name: 'Second-opinion review', sub: 'Ask the code reviewer for a verdict on your branch before you request a human review',
+      nodes: () => [trig('manual'), agent('reviewer'), appr('Check the verdict before requesting review')] },
+    { id: 't10', tag: 'Build', by: 'Platform team', uses: 760, name: 'Fix a failing build', sub: 'When CI fails, the developer finds the cause, QA verifies the fix and a PR opens',
+      nodes: () => [gh(), agent('developer'), agent('qa'), act('github')] },
+    { id: 't11', tag: 'Ops', by: 'Platform team', uses: 350, name: 'Release notes from merged PRs', sub: 'Draft release notes from what merged this week, then approve before they post',
+      nodes: () => [sched('Every weekday at 9:00'), agent('developer'), appr('Approve the release notes'), act('github', 'Comment on the pull request')] },
+    { id: 't12', tag: 'Ops', by: 'Revolte', uses: 1200, name: 'Weekly dependency bumps', sub: 'Update dependencies every week, run the tests and open one tidy PR',
+      nodes: () => [sched('Every weekday at 9:00'), agent('developer'), agent('qa'), act('github')] },
+    { id: 't13', tag: 'Build', by: 'Marco L.', uses: 690, name: 'Jira bug to fix', sub: 'When a bug is filed, reproduce it, fix it, open a PR and update the Jira issue',
+      nodes: () => [Object.assign(trig('event'), { event: 'Issue is created' }), agent('developer'), agent('qa'), act('github'), act('jira')] },
+    { id: 't14', tag: 'Review', by: 'Design systems', uses: 280, name: 'Design review gate', sub: 'Review UI changes against the design system and get sign-off in Jira',
+      nodes: () => [trig('manual'), agent('reviewer'), appr('Sign off the UI changes'), act('jira', 'Add a comment to the issue')] },
+  ]
 
   // ---------------------------------------------------------------- State
   const W = {
@@ -860,40 +887,58 @@
   }
 
   // ---------------------------------------------------------------- Templates page
+  const fmtUses = (n) => (n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : String(n))
+  const initials = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
+  function tplCard(t, big) {
+    const steps = t.nodes()
+    return `<button class="wb-tpl${big ? ' big' : ''}" data-tpl="${t.id}" data-cat="${t.tag}">
+      <span class="wb-tpl-prev" aria-hidden="true"><span class="wb-tpl-chain">${steps
+        .map((n) => `<span class="wb-tpl-node">${ic(nodeIcon(n), big ? 14 : 12)}${big ? `<em>${esc(KIND[n.kind].label)}</em>` : ''}</span>`)
+        .join('<span class="wb-tpl-line"></span>')}</span></span>
+      <span class="wb-tpl-copy">
+        <b>${esc(t.name)}</b>
+        <small>${esc(t.sub)}</small>
+      </span>
+      <span class="wb-tpl-foot">
+        <span class="wb-tpl-by"><i class="wb-av" data-by="${esc(t.by)}">${t.by === 'Revolte' ? ic('f-workflow', 11) : initials(t.by)}</i>${esc(t.by)}</span>
+        <span class="wb-tpl-stat">${ic('w-play', 11)}${fmtUses(t.uses)}</span>
+        <span class="wb-tpl-stat">${steps.length} steps</span>
+        <span class="wb-tpl-go">Use ${ic('right', 12)}</span>
+      </span>
+    </button>`
+  }
   function renderTemplates() {
     $('#wfxTitle').innerHTML = `<span class="wb-page-t">Templates</span>`
     $('#wfxActions').innerHTML = `<button class="btn secondary" id="wfBlank">${ic('w-plus', 14)}Start from scratch</button>`
-    const cats = ['All', 'Build', 'Review', 'Test', 'Security']
+    const cats = ['All', 'Build', 'Review', 'Test', 'Security', 'Ops']
     const q = W.q.toLowerCase()
-    const items = TEMPLATES.filter((t) => (W.filter === 'All' || t.tag === W.filter) && (!q || (t.name + t.sub).toLowerCase().includes(q)))
+    const browsing = W.filter === 'All' && !q
+    const items = TEMPLATES.filter((t) => (W.filter === 'All' || t.tag === W.filter) && (!q || (t.name + t.sub + t.by + t.tag).toLowerCase().includes(q)))
+    const sorted = W.sort === 'new' ? items.slice().reverse() : items.slice().sort((a, b) => b.uses - a.uses)
     body.innerHTML = `<div class="wb-tpls">
-        <div class="wb-tpls-bar">
-          <label class="wfp-search">${ic('w-search', 14)}<input id="wfTplQ" placeholder="Search templates" value="${esc(W.q)}" autocomplete="off" /></label>
-          <div class="wb-seg" id="wfTplSeg" role="tablist" aria-label="Category">${cats.map((c) => `<button role="tab" class="${W.filter === c ? 'on' : ''}" data-tpl-filter="${c}">${c}</button>`).join('')}</div>
-          <span class="grow"></span><span class="wb-count-t">${items.length} template${items.length === 1 ? '' : 's'}</span>
+        <div class="wb-hero">
+          <h1>Start from a workflow that already works</h1>
+          <p>${TEMPLATES.length} templates from Revolte and teams like yours. Every one opens in the builder, ready to change.</p>
+          <label class="wb-hero-search">${ic('w-search', 16)}<input id="wfTplQ" placeholder="Search templates, tools or teams" value="${esc(W.q)}" autocomplete="off" /></label>
+          <div class="wb-seg wb-cats" id="wfTplSeg" role="tablist" aria-label="Category">${cats
+            .map((c) => `<button role="tab" class="${W.filter === c ? 'on' : ''}" data-tpl-filter="${c}">${c}<span>${c === 'All' ? TEMPLATES.length : TEMPLATES.filter((t) => t.tag === c).length}</span></button>`)
+            .join('')}</div>
         </div>
-        <div class="wb-tpl-grid">${
-          items.length
-            ? items
-                .map(
-                  (t) => {
-                    const steps = t.nodes()
-                    return `<button class="wb-tpl" data-tpl="${t.id}">
-                    <span class="wb-tpl-prev" aria-hidden="true">${steps
-                      .map((n) => `<span class="wb-tpl-node">${ic(nodeIcon(n), 12)}</span>`)
-                      .join('<span class="wb-tpl-line"></span>')}</span>
-                    <span class="wb-tpl-copy">
-                      <span class="wb-tpl-meta">${t.tag} · ${steps.length} steps</span>
-                      <b>${esc(t.name)}</b>
-                      <small>${esc(t.sub)}</small>
-                    </span>
-                    <span class="wb-tpl-use">Use template ${ic('right', 13)}</span>
-                  </button>`
-                  }
-                )
-                .join('')
-            : `<p class="wb-none">No templates match. <button class="linkish" id="wfClearQ">Clear search</button></p>`
-        }</div>
+        ${
+          browsing
+            ? `<section class="wb-shelf"><div class="wb-shelf-head"><h2>Featured</h2><span>Picked by the Revolte team</span></div>
+                <div class="wb-tpl-grid featured">${TEMPLATES.filter((t) => t.featured).map((t) => tplCard(t, true)).join('')}</div></section>`
+            : ''
+        }
+        <section class="wb-shelf">
+          <div class="wb-shelf-head"><h2>${browsing ? 'All templates' : W.filter === 'All' ? 'Results' : W.filter}</h2><span>${sorted.length} template${sorted.length === 1 ? '' : 's'}</span>
+            <span class="grow"></span>
+            <div class="wb-sort" role="radiogroup" aria-label="Sort">${[['popular', 'Popular'], ['new', 'Newest']].map(([k, l]) => `<button role="radio" aria-checked="${(W.sort || 'popular') === k}" class="${(W.sort || 'popular') === k ? 'on' : ''}" data-tpl-sort="${k}">${l}</button>`).join('')}</div>
+          </div>
+          <div class="wb-tpl-grid">${
+            sorted.length ? sorted.map((t) => tplCard(t)).join('') : `<p class="wb-none">No templates match “${esc(W.q)}”. <button class="linkish" id="wfClearQ">Clear search</button></p>`
+          }</div>
+        </section>
       </div>`
     hydrate(body)
     hydrate($('#wfxTitle'))
@@ -903,14 +948,17 @@
     inp.oninput = () => {
       W.q = inp.value
       const pos = inp.selectionStart
+      const top = $('.wb-tpls', body).scrollTop
       renderTemplates()
       const n = $('#wfTplQ')
       n.focus()
       n.setSelectionRange(pos, pos)
+      $('.wb-tpls', body).scrollTop = top
     }
     $('#wfBlank').onclick = () => openBuilder(true)
     const clr = $('#wfClearQ')
     if (clr) clr.onclick = () => ((W.q = ''), renderTemplates())
+    $$('[data-tpl-sort]', body).forEach((b) => (b.onclick = () => ((W.sort = b.dataset.tplSort), renderTemplates())))
     renderSidebar()
   }
 

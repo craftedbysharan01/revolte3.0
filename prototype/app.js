@@ -1623,7 +1623,7 @@
   document.addEventListener('keydown', (e) => e.key === 'Escape' && !epMenu.hidden && (setEnvPick(false), epBtn.focus()))
 
   $('#envOpen').addEventListener('click', (e) => openEnv(e.currentTarget))
-  $('#navEnv').addEventListener('click', (e) => openEnv(e.currentTarget))
+  // The sidebar's Environments is the workspace-level list (its own page), not this chat's sandbox settings.
   modal.addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) return closeEnv()
     if (e.target.closest('[data-add]')) {

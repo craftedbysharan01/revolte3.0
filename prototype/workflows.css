@@ -441,3 +441,84 @@
 
 /* Workflows mode hides the plan card, which was what pushed the account row to the bottom. */
 .shell[data-app='workflows'] .sb-foot { margin-top: auto; }
+
+/* ---- Template gallery (community-style): hero search, categories, Featured shelf, dense grid ---- */
+.wb-tpls { padding: 0 28px 40px; }
+.wb-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 0 28px; }
+.wb-hero h1 { margin: 0; font-size: 26px; line-height: 32px; font-weight: 500; letter-spacing: -0.015em; }
+.wb-hero p { margin: 8px 0 20px; font-size: 14px; color: var(--muted-foreground); }
+.wb-hero-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(560px, 100%);
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--subtle-foreground);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.wb-hero-search:focus-within { border-color: rgba(var(--ov), 0.4); box-shadow: 0 0 0 4px rgba(var(--ov), 0.05); }
+.wb-hero-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 14px; color: var(--foreground); }
+.wb-cats { margin-top: 16px; }
+.wb-cats button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; }
+.wb-cats button span { font-size: 11px; color: var(--disabled-foreground); font-variant-numeric: tabular-nums; }
+.wb-cats button.on span { color: var(--subtle-foreground); }
+.wb-shelf { margin-top: 12px; }
+.wb-shelf + .wb-shelf { margin-top: 36px; }
+.wb-shelf-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.wb-shelf-head h2 { margin: 0; font-size: 15px; font-weight: 500; }
+.wb-shelf-head > span { font-size: 12.5px; color: var(--subtle-foreground); }
+.wb-sort { display: flex; gap: 2px; align-self: center; }
+.wb-sort button { height: 26px; padding: 0 10px; border-radius: 7px; font-size: 12.5px; color: var(--subtle-foreground); transition: color 150ms ease, background-color 150ms ease; }
+.wb-sort button:hover { color: var(--foreground); }
+.wb-sort button.on { color: var(--foreground); background: var(--selected); }
+
+.wb-tpl-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.wb-tpl-grid.featured { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+/* Each category gets its own tint so the grid reads at a glance. */
+.wb-tpl { --tint: 111, 143, 255; }
+.wb-tpl[data-cat='Review'] { --tint: 168, 120, 255; }
+.wb-tpl[data-cat='Test'] { --tint: 61, 214, 140; }
+.wb-tpl[data-cat='Security'] { --tint: 240, 100, 90; }
+.wb-tpl[data-cat='Ops'] { --tint: 233, 180, 76; }
+.wb-tpl-prev {
+  position: relative;
+  height: 132px;
+  background-color: var(--background);
+  background-image: radial-gradient(120% 90% at 50% 0%, rgba(var(--tint), 0.16), transparent 65%), radial-gradient(rgba(var(--ov), 0.08) 1px, transparent 1.2px);
+  background-size: auto, 14px 14px;
+}
+.wb-tpl.big .wb-tpl-prev { height: 172px; }
+.wb-tpl-chain { display: flex; align-items: center; transition: transform 320ms var(--ease-out); }
+.wb-tpl:hover .wb-tpl-chain { transform: scale(1.04); }
+.wb-tpl-node { flex-direction: column; gap: 0; }
+.wb-tpl.big .wb-tpl-node { width: auto; height: auto; padding: 9px 10px 7px; gap: 5px; display: flex; align-items: center; border-radius: 11px; }
+.wb-tpl.big .wb-tpl-node em { font-style: normal; font-size: 10.5px; color: var(--subtle-foreground); }
+.wb-tpl.big .wb-tpl-line { width: 16px; }
+.wb-tpl:hover .wb-tpl-node { transform: none; border-color: rgba(var(--tint), 0.45); }
+.wb-tpl-node:first-child { border-color: rgba(var(--tint), 0.4); }
+.wb-tpl-node:first-child i[data-i] { color: rgb(var(--tint)); }
+.wb-tpl-copy { padding: 14px 16px 0; gap: 4px; }
+.wb-tpl.big .wb-tpl-copy b { font-size: 15px; }
+.wb-tpl-foot { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: auto; padding: 12px 16px 14px; font-size: 12px; color: var(--subtle-foreground); }
+.wb-tpl-by { display: inline-flex; align-items: center; gap: 7px; min-width: 0; color: var(--muted-foreground); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wb-av { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; font-style: normal; font-size: 9px; font-weight: 600; color: var(--foreground); background: rgba(var(--tint), 0.28); }
+.wb-av[data-by='Revolte'] { background: var(--foreground); }
+.wb-av[data-by='Revolte'] i[data-i] { color: var(--on-fg); }
+.wb-tpl-stat { display: inline-flex; align-items: center; gap: 4px; flex: none; font-variant-numeric: tabular-nums; }
+.wb-tpl-stat i[data-i] { color: var(--subtle-foreground); }
+.wb-tpl-go { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; flex: none; font-weight: 500; color: var(--foreground); opacity: 0; transform: translateX(-4px); transition: opacity 160ms ease, transform 200ms var(--ease-out); }
+.wb-tpl:hover .wb-tpl-go, .wb-tpl:focus-visible .wb-tpl-go { opacity: 1; transform: none; }
+.wb-tpl-use { display: none; }
+@media (hover: none) { .wb-tpl-go { opacity: 1; transform: none; } }
+@media (max-width: 600px) {
+  .wb-tpls { padding: 0 16px 32px; }
+  .wb-hero { padding: 28px 0 20px; }
+  .wb-hero h1 { font-size: 21px; line-height: 27px; }
+  .wb-cats { max-width: 100%; overflow-x: auto; }
+  .wb-tpl-grid.featured { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .wb-tpl:hover .wb-tpl-chain { transform: none; } }
