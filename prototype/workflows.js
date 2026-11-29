@@ -931,7 +931,8 @@
     if (W.sort === 'steps') items.sort((a, b) => a.nodes().length - b.nodes().length)
     const browsing = !q && !W.cats.length
     const cur = W.cats[0] || 'All'
-    body.innerHTML = `<div class="wb-tpls t3">
+    W.iconStyle = W.iconStyle || 'mono'
+    body.innerHTML = `<div class="wb-tpls t3" data-icons="${W.iconStyle}">
         <div class="wb-t3-hero">
           <h1>Workflow templates</h1>
           <p>Ready-made flows to run or adapt.</p>
@@ -941,6 +942,14 @@
           <div class="wb-t3-head"><div class="wb-seg wb-cat-tabs" id="wfCatTabs" role="tablist" aria-label="Category">${['All', ...CATS]
             .map((c) => `<button role="tab" aria-selected="${cur === c}" class="${cur === c ? 'on' : ''}" data-pill="${c}">${c}<span>${c === 'All' ? TEMPLATES.length : TEMPLATES.filter((t) => t.tag === c).length}</span></button>`)
             .join('')}</div><span class="grow"></span>
+            <div class="wb-iconvar" role="radiogroup" aria-label="Icon style (for review)"><span>Icons</span>${[
+              ['mono', 'Gray + white'],
+              ['tint', 'Gray + colour'],
+              ['fill', 'Filled'],
+              ['invert', 'White'],
+            ]
+              .map(([k, l]) => `<button role="radio" aria-checked="${W.iconStyle === k}" class="${W.iconStyle === k ? 'on' : ''}" data-iconvar="${k}" data-tip="${l}"><i class="wb-iv-sw ${k}"></i></button>`)
+              .join('')}</div>
             ${dd('sort', 'Sort', SORTS.find(([k]) => k === W.sort)[1], W.dd === 'sort', SORTS.map(([k, l]) => `<button type="button" role="menuitemradio" aria-checked="${W.sort === k}" data-sort-pick="${k}">${l}${W.sort === k ? ic('check', 13) : ''}</button>`).join(''))}
           </div>
           <div class="wb-t3-grid">${
@@ -966,6 +975,7 @@
     const clr2 = $('#wfClearQ2')
     if (clr2) clr2.onclick = (e) => (e.preventDefault(), (W.q = ''), renderTemplates(), $('#wfTplQ').focus())
     slideThumb($('#wfCatTabs'), (c) => c.classList.contains('on'))
+    $$('[data-iconvar]', body).forEach((b) => (b.onclick = () => ((W.iconStyle = b.dataset.iconvar), renderTemplates())))
     $$('[data-pill]', body).forEach(
       (b) =>
         (b.onclick = () => {

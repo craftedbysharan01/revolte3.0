@@ -831,3 +831,31 @@
 /* Roomier hero: three rows of cards in view, the fourth just peeking. */
 .wb-t3-hero { padding: 76px 0 64px; }
 @media (max-width: 600px) { .wb-t3-hero { padding: 48px 0 36px; } }
+
+/* ---- Icon tile variations (review switcher next to Sort) ---- */
+/* 1. Gray + white: neutral tile, white glyph. */
+[data-icons='mono'] .wb-t4 .wb-t3-tile { background: var(--muted); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+[data-icons='mono'] .wb-t4 .wb-t3-tile i[data-i] { color: var(--foreground); filter: none; }
+/* 2. Gray + colour: neutral tile, glyph in the category colour. */
+[data-icons='tint'] .wb-t4 .wb-t3-tile { background: var(--muted); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+[data-icons='tint'] .wb-t4 .wb-t3-tile i[data-i] { color: rgb(var(--c)); filter: brightness(1.15); }
+/* 3. Filled: solid, slightly muted category colour with a white glyph. */
+[data-icons='fill'] .wb-t4 .wb-t3-tile { background: linear-gradient(160deg, rgba(var(--c), 0.95), rgba(var(--c), 0.7)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+[data-icons='fill'] .wb-t4 .wb-t3-tile i[data-i] { color: #fff; filter: none; }
+/* 4. White: a white tile with a dark glyph, like the app's primary buttons. */
+[data-icons='invert'] .wb-t4 .wb-t3-tile { background: var(--foreground); }
+[data-icons='invert'] .wb-t4 .wb-t3-tile i[data-i] { color: var(--on-fg); filter: none; }
+
+.wb-iconvar { display: flex; align-items: center; gap: 4px; margin-right: 10px; padding: 3px 4px 3px 10px; border-radius: 9px; border: 1px dashed var(--border); }
+.wb-iconvar > span { margin-right: 4px; font-size: 11.5px; color: var(--subtle-foreground); }
+.wb-iconvar button { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; transition: background-color 150ms ease; }
+.wb-iconvar button:hover { background: var(--hover); }
+.wb-iconvar button.on { background: var(--selected); box-shadow: inset 0 0 0 1px rgba(var(--ov), 0.3); }
+.wb-iv-sw { width: 14px; height: 14px; border-radius: 4px; }
+.wb-iv-sw.mono { background: var(--muted); box-shadow: inset 0 0 0 4px var(--muted), inset 0 0 0 10px #fff; }
+.wb-iv-sw.tint { background: var(--muted); box-shadow: inset 0 0 0 4px var(--muted), inset 0 0 0 10px #6f8fff; }
+.wb-iv-sw.fill { background: #6f8fff; }
+.wb-iv-sw.invert { background: #fff; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 10px #0f0f10; }
+@media (max-width: 800px) { .wb-iconvar { display: none; } }
+
+.wb-cat-tabs button span { display: none; }
