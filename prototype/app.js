@@ -255,8 +255,12 @@
     { id: 'developer', name: 'Developer', sub: 'Plans, writes and ships the code' },
     { id: 'qa', name: 'QA', sub: 'Tests it and reports what breaks' },
   ]
-  // Every chat runs with an agent; Developer is the default until the user picks another.
-  S.agent = 'developer'
+  // No pick means "Auto": when the chat starts, Revolte routes the request to the agent that fits.
+  S.agent = null
+  S.agentAuto = false
+  // Testing-flavoured requests go to QA; everything else to Developer.
+  const routeAgent = (prompt) =>
+    /\b(test|tests|testing|qa|flaky|e2e|regression|coverage|bug|bugs|repro|reproduce|verify|broken|failing)\b/i.test(prompt) ? 'qa' : 'developer'
   // Once a chat starts, its agent is fixed: the reply row shows it as a plain label (or nothing if
   // no agent was picked) and the Overview pane names it. Only the home composer can change it.
   S.chatAgent = null
@@ -268,9 +272,10 @@
     b.classList.add('locked', 'picked')
     $('.agent-l', b).textContent = a ? a.name : 'No agent'
     b.setAttribute('aria-label', a ? `Agent for this chat: ${a.name}` : 'No agent for this chat')
-    b.dataset.tip = (a ? `${a.name} agent` : 'No agent') + ' · set when the chat started'
+    b.dataset.tip = `${a ? a.name : ''} agent · ${S.agentAuto ? 'chosen automatically for this request' : 'set when the chat started'}`
     $('#agentRow').hidden = !a
     if (a) $('#agentRowName').textContent = a.name
+    $('#agentRowMeta').textContent = S.agentAuto ? 'Chosen automatically' : 'Agent for this chat'
   }
   function renderAgents() {
     const a = AGENTS.find((x) => x.id === S.agent)
@@ -278,7 +283,7 @@
       b.classList.toggle('picked', !!a)
       $('.agent-l', b).textContent = a ? a.name : ''
       b.setAttribute('aria-label', a ? `Agent: ${a.name}` : 'Choose agent')
-      b.dataset.tip = a ? 'Change agent' : 'Choose agent'
+      b.dataset.tip = a ? 'Change agent' : 'Agent · Auto'
     })
   }
   function agentMenu(btn, open) {
@@ -291,7 +296,7 @@
         AGENTS.map(
           (a) => `<button type="button" role="menuitemradio" aria-checked="${S.agent === a.id}" data-agent="${a.id}">${ic('f-agent', 14)}<span class="ag-t"><b>${a.name}</b><small>${a.sub}</small></span>${ic('check', 14, 'ag-check')}</button>`
         ).join('') +
-        (S.agent ? `<div class="menu-sep"></div><button type="button" data-agent="">${ic('close', 14)}<span class="ag-t"><b>No agent</b></span></button>` : '')
+        `<div class="menu-sep"></div><button type="button" role="menuitemradio" aria-checked="${!S.agent}" data-agent="">${ic('f-auto', 14)}<span class="ag-t"><b>Auto</b><small>Revolte picks the right agent</small></span>${ic('check', 14, 'ag-check')}</button>`
     menu.hidden = !open
     btn.setAttribute('aria-expanded', open)
   }
@@ -1444,7 +1449,8 @@
     clock.tickers.clear()
     const run = (S.run = { cancelled: false })
     Object.assign(S, { tab: 'overview', immersive: false, building: false, previewReady: false, planOpen: false, awaiting: null })
-    S.chatAgent = S.agent
+    S.agentAuto = !S.agent
+    S.chatAgent = S.agent || routeAgent(prompt)
     renderChatAgent()
     S.deliveries = DELIVERIES.map((d) => ({ ...d }))
     const first = prompt.split(/[.\n]/)[0].trim() || prompt
