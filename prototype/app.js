@@ -533,6 +533,16 @@
   }
 
   // ---------- Plan ----------
+  // Small header version of the plan folder: same shapes, no label, its own gradient ids.
+  const PLAN_FOLDER_SM = `<svg class="pf-mini" viewBox="0 0 44 46" width="17" height="18" aria-hidden="true">
+    <defs>
+      <linearGradient id="pfmFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7bb4e"/><stop offset="1" stop-color="#e49a2c"/></linearGradient>
+      <linearGradient id="pfmBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8902c"/><stop offset="1" stop-color="#b87522"/></linearGradient>
+    </defs>
+    <path d="M3 8a3 3 0 0 1 3-3h10.5l3.5 3.5H38a3 3 0 0 1 3 3V40a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z" fill="url(#pfmBack)"/>
+    <g transform="rotate(-4 22 14)"><rect x="9" y="3" width="26" height="24" rx="2.5" fill="#f4f1ea"/></g>
+    <path d="M2 21a3 3 0 0 1 3-3h34a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Z" fill="url(#pfmFront)"/>
+  </svg>`
   // The approved plan settles into a "file" card: a small amber folder with the plan sheet peeking out.
   const PLAN_FOLDER = `<svg class="pf-folder" viewBox="0 0 44 46" width="44" height="46" aria-hidden="true">
     <defs>
@@ -554,7 +564,7 @@
     return new Promise((resolve) => {
       const card = say(
         h(`<div class="card plan">
-          <div class="card-head">${ic('doc')}Plan${version > 1 ? ` <em style="font-style:normal;color:var(--subtle-foreground);font-weight:400">v${version}</em>` : ''}<span class="meta">~ 2 mins</span></div>
+          <div class="card-head">${PLAN_FOLDER_SM}Plan${version > 1 ? ` <em style="font-style:normal;color:var(--subtle-foreground);font-weight:400">v${version}</em>` : ''}<span class="meta">~ 2 mins</span></div>
           <ol class="plan-list${tasks.length > 3 ? ' clipped' : ''}">${tasks.map((t, i) => `<li><span class="num">${i + 1}</span>${esc(t.t)}</li>`).join('')}${
             tasks.length > 3 ? `<li class="plan-more"><button type="button" data-act="more" aria-expanded="false">View ${tasks.length - 3} more${ic('down', 12)}</button></li>` : ''
           }</ol>

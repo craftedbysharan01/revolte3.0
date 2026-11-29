@@ -3783,3 +3783,5 @@ kbd.k {
 /* Upgrade sits flush in the card at rest (just text); it only becomes a pill on hover / focus. */
 .ups-pill { background: transparent; margin-right: -5px; }
 .upsell:hover .ups-pill, .upsell:focus-visible .ups-pill { background: var(--selected); color: var(--foreground); }
+
+.pf-mini { flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }
