@@ -11,9 +11,10 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="workflows.css" />
   </head>
   <body>
-    <div class="shell" id="shell" data-view="home" data-sidebar="open" data-pane="closed">
+    <div class="shell" id="shell" data-app="chat" data-view="home" data-sidebar="open" data-pane="closed">
       <!-- ================= Sidebar ================= -->
       <nav class="sidebar" aria-label="Workspace">
         <div class="sidebar-inner">
@@ -22,10 +23,15 @@
             <button class="icon-btn" id="sbClose" aria-label="Close sidebar" data-tip="Close sidebar" data-kbd="mod+b"><i data-i="l-panel-left"></i></button>
           </div>
           <div class="sb-tabs" role="tablist">
-            <button class="sb-tab on" role="tab" aria-selected="true">Chat</button>
-            <button class="sb-tab" role="tab" aria-selected="false" data-soon="Workflows" aria-label="Workflows, new">Workflows<span class="try" aria-hidden="true"></span></button>
+            <button class="sb-tab on" role="tab" aria-selected="true" data-mode-tab="chat">Chat</button>
+            <button class="sb-tab" role="tab" aria-selected="false" data-mode-tab="workflows" aria-label="Workflows, new">Workflows<span class="try" aria-hidden="true"></span></button>
           </div>
-          <div class="sb-group">
+          <div class="sb-group" data-for="workflows">
+            <button class="nav" id="wfNewNav"><i data-i="w-plus"></i><span>New workflow</span></button>
+            <button class="nav" id="wfTemplatesNav"><i data-i="w-template"></i><span>Templates</span></button>
+            <button class="nav" data-soon="Projects"><i data-i="l-folder"></i><span>Projects</span></button>
+          </div>
+          <div class="sb-group" data-for="chat">
             <button class="nav" id="newChat"><i data-i="l-square-pen"></i><span>New chat</span><kbd data-k="mod+shift+o"></kbd></button>
             <button class="nav" data-soon="Search"><i data-i="l-search"></i><span>Search</span><kbd data-k="mod+k"></kbd></button>
             <button class="nav" data-soon="Projects"><i data-i="l-folder"></i><span>Projects</span></button>
@@ -38,8 +44,10 @@
             <button class="nav" data-soon="Agents"><i data-i="l-bot"></i><span>Agents</span></button>
             <button class="nav" id="navEnv"><i data-i="l-cloud"></i><span>Environments</span></button>
           </div>
-          <button type="button" class="sb-label" aria-expanded="true">Recents <i data-i="l-chevron-down" data-s="12"></i></button>
-          <div class="sb-group" id="recents">
+          <button type="button" class="sb-label" data-for="workflows" aria-expanded="true">Your workflows <i data-i="l-chevron-down" data-s="12"></i></button>
+          <div class="sb-group" id="wfList" data-for="workflows"><span class="sb-empty">Saved workflows show up here</span></div>
+          <button type="button" class="sb-label" data-for="chat" aria-expanded="true">Recents <i data-i="l-chevron-down" data-s="12"></i></button>
+          <div class="sb-group" id="recents" data-for="chat">
             <button class="nav recent" data-soon="This chat">Portfolio for a designer</button>
             <button class="nav recent" data-soon="This chat">Fix flaky checkout tests</button>
             <button class="nav recent" data-soon="This chat">Billing emails in Slack</button>
@@ -102,7 +110,7 @@
                   <div class="glow glow-warm"></div>
                   <div class="promo-copy">
                     <p class="promo-title">Put delivery on autopilot</p>
-                    <button class="promo-link" data-soon="Workflows">Try Workflows →</button>
+                    <button class="promo-link" data-go-workflows>Try Workflows →</button>
                   </div>
                   <div class="promo-visual" aria-hidden="true">
                     <div class="flow">
@@ -277,6 +285,17 @@
             </div>
           </aside>
         </div>
+
+        <!-- ================= Workflows (builder + templates) ================= -->
+        <section class="wfx" id="wfx" aria-label="Workflows">
+          <header class="wfx-head">
+            <button class="icon-btn" data-sb-open aria-label="Open sidebar" data-tip="Open sidebar"><i data-i="l-panel-left"></i></button>
+            <div class="wfx-title" id="wfxTitle"></div>
+            <span class="grow"></span>
+            <div class="wfx-actions" id="wfxActions"></div>
+          </header>
+          <div class="wfx-body" id="wfxBody"></div>
+        </section>
       </div>
     </div>
 
@@ -366,10 +385,14 @@
 
     <div class="toast" id="toast" role="status"></div>
 
+    <!-- Workflow dialogs (save, publish checklist) render here -->
+    <div class="modal-root" id="wfModal" aria-hidden="true"></div>
+
     <script src="icons.js"></script>
     <script src="figma-icons.js"></script>
     <script src="lucide-icons.js"></script>
     <script src="data.js"></script>
     <script src="app.js"></script>
+    <script src="workflows.js"></script>
   </body>
 </html>

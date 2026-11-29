@@ -1420,7 +1420,7 @@
         <p class="wf-title"><span class="w1">Chat,</span> <span class="w2">build,</span> <span class="w3">test,</span> <span class="w4">PR</span></p>
         <div class="wf-actions">
           <button class="btn ghost" data-wf-close>Not now</button>
-          <button class="btn primary" data-soon="Workflows">${ic('f-workflow', 14)}Try workflow</button>
+          <button class="btn primary" data-go-workflows>${ic('f-workflow', 14)}Try workflow</button>
         </div>
       </div>
     </div>`)
@@ -1898,4 +1898,6 @@
   if (+qs.get('speed') > 0) clock.speed = +qs.get('speed')
   if (qs.get('prompt')) startChat(qs.get('prompt'))
   window.__proto = { S, clock, startChat, showTab }
+  // Shared helpers for workflows.js (the Workflows tab).
+  window.__ui = { $, $$, esc, ic, svg, h, toast, hydrate, slideThumb, small, shell }
 })()
