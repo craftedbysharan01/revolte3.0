@@ -861,3 +861,6 @@
 .wb-cat-tabs button span { display: none; }
 
 .wb-t3-hero h1 { margin-bottom: 20px; }
+
+/* Name field: width is set to the exact text width in JS; no minimum, no field-sizing. */
+.wb-name input { min-width: 0; max-width: 40vw; field-sizing: fixed; }

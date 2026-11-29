@@ -266,6 +266,14 @@
     list.previousElementSibling.hidden = !W.list.length
   }
 
+  // The name field hugs its text exactly (typed name, or the placeholder when empty), so short names leave no gap.
+  const measure = document.createElement('canvas').getContext('2d')
+  function fitName(inp) {
+    const cs = getComputedStyle(inp)
+    measure.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+    const w = Math.ceil(measure.measureText(inp.value || inp.placeholder).width) + 2
+    inp.style.width = w + 'px'
+  }
   function renderHead() {
     const ready = !checklist().length
     const status = !W.saved
@@ -299,11 +307,11 @@
     inp.addEventListener('input', () => {
       W.name = inp.value
       W.dirty = true
-      inp.closest('.wb-name').style.setProperty('--w', Math.max(inp.value.length || inp.placeholder.length, 6) + 'ch')
+      fitName(inp)
     })
     inp.addEventListener('change', () => renderHead())
     inp.addEventListener('keydown', (e) => e.key === 'Enter' && inp.blur())
-    inp.closest('.wb-name').style.setProperty('--w', Math.max((W.name || inp.placeholder).length, 6) + 'ch')
+    fitName(inp)
   }
 
   // ---- Canvas
