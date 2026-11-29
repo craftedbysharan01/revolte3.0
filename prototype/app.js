@@ -8,7 +8,7 @@
   // ---------- Icons ----------
   const svg = (n, s) => {
     let x = ICONS[n] || ''
-    if (x.includes('data-l=')) x = x.replace(/stroke-width="[\d.]+"/, `stroke-width="${(20 / (s || 16)).toFixed(2)}"`)
+    if (x.includes('data-l=')) x = x.replace(/stroke-width="[\d.]+"/, `stroke-width="${(26 / (s || 16)).toFixed(2)}"`)
     return s ? x.replace(/width="[\d.]+" height="[\d.]+"/, `width="${s}" height="${s}"`) : x
   }
   const ic = (n, s, cls) => `<i data-i="${n}"${cls ? ` class="${cls}"` : ''}>${svg(n, s)}</i>`
