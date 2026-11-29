@@ -3908,3 +3908,9 @@ kbd.k {
 
 /* Less dead space under the last message, so the newest card sits just above the reply box. */
 .thread { padding-bottom: 20px; }
+
+/* Code view in the narrower pane: a slimmer file tree, and a centred, padded empty state. */
+.code-view { grid-template-columns: minmax(150px, 34%) minmax(0, 1fr); }
+.ecode-empty { padding: 24px; text-align: center; line-height: 19px; }
+.ecode-empty span { max-width: 220px; }
+.code-branch { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

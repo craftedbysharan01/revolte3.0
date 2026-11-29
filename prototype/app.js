@@ -1038,7 +1038,7 @@
     if (!f || !f.lines || f.status === 'pending' || f.status === 'hidden') {
       lastKey = ''
       ecode.innerHTML = `<div class="ecode-empty">${
-        !f ? (S.building ? 'Waiting for the first file.' : S.previewReady ? 'Pick a file to see what changed.' : 'Code changes show up here once the build starts.') : f.lines ? 'Revolte has not written this file yet.' : 'Unchanged in this build.'
+        '<span>' + (!f ? (S.building ? 'Waiting for the first file.' : S.previewReady ? 'Pick a file to see what changed.' : 'Code changes show up here once the build starts.') : f.lines ? 'Revolte has not written this file yet.' : 'Unchanged in this build.') + '</span>'
       }</div>`
       return
     }
