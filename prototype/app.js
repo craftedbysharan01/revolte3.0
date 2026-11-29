@@ -273,9 +273,6 @@
     $('.agent-l', b).textContent = a ? a.name : 'No agent'
     b.setAttribute('aria-label', a ? `Agent for this chat: ${a.name}` : 'No agent for this chat')
     b.dataset.tip = `${a ? a.name : ''} agent · ${S.agentAuto ? 'chosen automatically for this request' : 'set when the chat started'}`
-    $('#agentRow').hidden = !a
-    if (a) $('#agentRowName').textContent = a.name
-    $('#agentRowMeta').textContent = S.agentAuto ? 'Chosen automatically' : 'Agent for this chat'
   }
   function renderAgents() {
     const a = AGENTS.find((x) => x.id === S.agent)
