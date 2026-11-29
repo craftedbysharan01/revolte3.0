@@ -1400,10 +1400,12 @@
   const SIZE_NOTE = { small: 'Good for most apps', medium: 'Faster builds and tests', large: 'Heavy builds and monorepos' }
   function renderSize() {
     $$('#envSizes [data-size]').forEach((b) => b.setAttribute('aria-checked', b.dataset.size === draft.size))
-    const cpu = +SIZES[draft.size].split(' ')[0]
+    // Three rows, one per size: S fills the bottom row, M two rows, L all three.
+    const rows = { small: 1, medium: 2, large: 3 }[draft.size]
     $$('#envCores i').forEach((c, i) => {
-      c.style.transitionDelay = i * 30 + 'ms'
-      c.classList.toggle('on', i < cpu)
+      const row = 2 - Math.floor(i / 4)
+      c.style.transitionDelay = row * 50 + 'ms'
+      c.classList.toggle('on', row < rows)
     })
     $('#envSpec').textContent = SIZES[draft.size]
     $('#envSizeNote').textContent = SIZE_NOTE[draft.size]
