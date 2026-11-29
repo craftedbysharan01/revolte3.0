@@ -533,6 +533,23 @@
   }
 
   // ---------- Plan ----------
+  // The approved plan settles into a "file" card: a small amber folder with the plan sheet peeking out.
+  const PLAN_FOLDER = `<svg class="pf-folder" viewBox="0 0 44 46" width="44" height="46" aria-hidden="true">
+    <defs>
+      <linearGradient id="pfFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7bb4e"/><stop offset="1" stop-color="#e49a2c"/></linearGradient>
+      <linearGradient id="pfBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8902c"/><stop offset="1" stop-color="#b87522"/></linearGradient>
+    </defs>
+    <path d="M3 8a3 3 0 0 1 3-3h10.5l3.5 3.5H38a3 3 0 0 1 3 3V40a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z" fill="url(#pfBack)"/>
+    <g transform="rotate(-4 22 14)">
+      <rect x="9" y="3" width="26" height="24" rx="2.5" fill="#f4f1ea"/>
+      <rect x="13" y="8.5" width="16" height="1.8" rx="0.9" fill="#c9c4b8"/>
+      <rect x="13" y="12.5" width="18" height="1.8" rx="0.9" fill="#c9c4b8"/>
+      <rect x="13" y="16.5" width="12" height="1.8" rx="0.9" fill="#c9c4b8"/>
+    </g>
+    <path d="M2 21a3 3 0 0 1 3-3h34a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Z" fill="url(#pfFront)"/>
+    <path d="M2 21a3 3 0 0 1 3-3h34a3 3 0 0 1 3 3v1H2Z" fill="#fff" opacity="0.18"/>
+    <text x="22" y="36" text-anchor="middle" font-family="Host Grotesk, system-ui, sans-serif" font-size="5.6" font-weight="600" letter-spacing="0.8" fill="#8a5414">PLAN</text>
+  </svg>`
   function showPlan(tasks, version) {
     return new Promise((resolve) => {
       const card = say(
@@ -553,7 +570,14 @@
         setAwaiting(null)
         const approved = label === 'Approved'
         card.className = 'card plan compact ' + (approved ? 'approved' : 'superseded')
-        card.innerHTML = `<button class="plan-row" data-act="view" data-tip="Open plan.md">${ic('doc')}<span class="plan-row-t">Plan${version > 1 ? ` v${version}` : ''}</span><span class="plan-row-m">${tasks.length} tasks · about 2 mins</span><span class="plan-row-s">${approved ? ic('check', 14) + 'Approved' : 'Revised'}</span>${ic('right', 14)}</button>`
+        card.innerHTML = `<div class="plan-file">
+          ${PLAN_FOLDER}
+          <div class="pf-copy">
+            <b>Plan.md${version > 1 ? ` v${version}` : ''} ${approved ? 'approved' : 'revised'}</b>
+            <span>${approved ? 'Review the steps, decisions and checks Revolte follows.' : 'Your feedback is going into the next version.'}</span>
+          </div>
+          <button class="btn pf-btn" data-act="view">View plan</button>
+        </div>`
         resolve(result)
       }
       setAwaiting({
