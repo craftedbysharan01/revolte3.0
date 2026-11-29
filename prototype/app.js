@@ -584,6 +584,12 @@
       const settle = (label, result) => {
         setAwaiting(null)
         const approved = label === 'Approved'
+        // Only the latest plan keeps a card; superseded versions are removed.
+        if (!approved) {
+          // The "Revised the plan" step that follows says what happened; the old card just goes.
+          card.remove()
+          return resolve(result)
+        }
         card.className = 'card plan compact ' + (approved ? 'approved' : 'superseded')
         card.innerHTML = `<div class="plan-file">
           ${PLAN_FOLDER}

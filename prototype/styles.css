@@ -3914,3 +3914,7 @@ kbd.k {
 .ecode-empty { padding: 24px; text-align: center; line-height: 19px; }
 .ecode-empty span { max-width: 220px; }
 .code-branch { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Superseded plan versions collapse to one quiet line. */
+.plan-revised { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--subtle-foreground); }
+.plan-revised i[data-i] { color: var(--subtle-foreground); }
