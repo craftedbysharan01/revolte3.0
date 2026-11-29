@@ -256,7 +256,10 @@
       ? W.list
           .map((s, i) => `<button class="nav recent${W.view === 'builder' && W.savedId === i ? ' on' : ''}" data-open-wf="${i}"><span>${esc(s.name)}</span><em class="wb-list-tag">${s.published ? 'Live' : 'Draft'}</em></button>`)
           .join('')
-      : '<span class="sb-empty">Saved workflows show up here</span>'
+      : ''
+    // The "Your workflows" section only appears once something is saved.
+    list.hidden = !W.list.length
+    list.previousElementSibling.hidden = !W.list.length
   }
 
   function renderHead() {

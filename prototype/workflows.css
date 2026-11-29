@@ -766,3 +766,5 @@
 .wb-t3-big input { font-size: 15px; }
 .wb-t3-hero p { margin-bottom: 28px; }
 .wb-t3-head .wb-fchip { margin-left: 10px; }
+
+#wfList[hidden], .sb-label[hidden] { display: none !important; }
