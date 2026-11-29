@@ -3805,3 +3805,6 @@ kbd.k {
   border-bottom: 1px solid var(--border-subtle);
 }
 .doc-name { height: auto; padding: 0; background: none; gap: 8px; }
+
+/* Deploy is icon-only now: a square button, the label lives in the tooltip. */
+.deploy-btn { width: 28px; padding: 0; justify-content: center; }
