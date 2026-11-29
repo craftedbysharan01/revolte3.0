@@ -3914,3 +3914,6 @@ kbd.k {
   border-radius: 0 0 16px 16px;
 }
 .promo-wrap.gone > .promo { height: 0; padding-top: 0; }
+
+/* Live tab: the pinging dot follows the word, not between icon and text. */
+.ptab.live .ptab-live { flex-direction: row-reverse; }
