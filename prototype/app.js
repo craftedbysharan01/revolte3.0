@@ -1375,7 +1375,6 @@
   const SIZE_NOTE = { small: 'Good for most apps', medium: 'Faster builds and tests', large: 'Heavy builds and monorepos' }
   function renderSize() {
     $$('#envSizes [data-size]').forEach((b) => b.setAttribute('aria-checked', b.dataset.size === draft.size))
-    $('#envSizes').style.setProperty('--i', ['small', 'medium', 'large'].indexOf(draft.size))
     const cpu = +SIZES[draft.size].split(' ')[0]
     $$('#envCores i').forEach((c, i) => {
       c.style.transitionDelay = i * 30 + 'ms'
@@ -1683,6 +1682,34 @@
     // Coming back to the home page plays it again.
     $('#newChat').addEventListener('click', () => setTimeout(() => replayFlow(promo), 50))
   }
+
+  // ---------- Switches ----------
+  // Every tab switch and segmented control shares one feel: a soft track and a single raised
+  // thumb that slides (and resizes) to whichever option is active.
+  function slideThumb(track, isOn) {
+    track.classList.add('has-thumb')
+    const thumb = document.createElement('span')
+    thumb.className = 'thumb'
+    thumb.setAttribute('aria-hidden', 'true')
+    track.prepend(thumb)
+    const place = () => {
+      const on = [...track.children].find((c) => c !== thumb && isOn(c))
+      if (!on || !track.offsetWidth) return (thumb.style.opacity = on ? thumb.style.opacity : 0)
+      const first = !thumb.dataset.placed
+      if (first) thumb.style.transition = 'none'
+      thumb.style.opacity = 1
+      thumb.style.width = on.offsetWidth + 'px'
+      thumb.style.height = on.offsetHeight + 'px'
+      thumb.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`
+      if (first) thumb.offsetWidth, (thumb.style.transition = ''), (thumb.dataset.placed = 1)
+    }
+    new MutationObserver(() => requestAnimationFrame(place)).observe(track, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-checked', 'aria-selected'] })
+    new ResizeObserver(() => place()).observe(track)
+    place()
+  }
+  slideThumb($('.sb-tabs'), (c) => c.classList.contains('on'))
+  slideThumb($('#ptabs'), (c) => c.classList.contains('on'))
+  slideThumb($('#envSizes'), (c) => c.getAttribute('aria-checked') === 'true')
 
   // ---------- Boot ----------
   hydrate(document)
