@@ -827,3 +827,7 @@
 /* Even rhythm: title → subtitle → search. */
 .wb-t3-hero h1 { line-height: 32px; }
 .wb-t3-hero p { margin: 4px 0 20px; font-size: 14px; line-height: 20px; }
+
+/* Roomier hero: three rows of cards in view, the fourth just peeking. */
+.wb-t3-hero { padding: 112px 0 108px; }
+@media (max-width: 600px) { .wb-t3-hero { padding: 48px 0 36px; } }
