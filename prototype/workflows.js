@@ -889,78 +889,83 @@
   // ---------------------------------------------------------------- Templates page
   const fmtUses = (n) => (n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : String(n))
   const initials = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
-  function tplCard(t, big) {
+  const CATS = ['Build', 'Review', 'Test', 'Security', 'Ops']
+  const SORTS = [['popular', 'Most used'], ['new', 'Newest'], ['az', 'Name A–Z'], ['steps', 'Fewest steps']]
+  function tplCard(t) {
     const steps = t.nodes()
-    return `<button class="wb-tpl${big ? ' big' : ''}" data-tpl="${t.id}" data-cat="${t.tag}">
-      <span class="wb-tpl-prev" aria-hidden="true"><span class="wb-tpl-chain">${steps
-        .map((n) => `<span class="wb-tpl-node">${ic(nodeIcon(n), big ? 14 : 12)}${big ? `<em>${esc(KIND[n.kind].label)}</em>` : ''}</span>`)
-        .join('<span class="wb-tpl-line"></span>')}</span></span>
-      <span class="wb-tpl-copy">
-        <b>${esc(t.name)}</b>
-        <small>${esc(t.sub)}</small>
-      </span>
-      <span class="wb-tpl-foot">
-        <span class="wb-tpl-by"><i class="wb-av" data-by="${esc(t.by)}">${t.by === 'Revolte' ? ic('f-workflow', 11) : initials(t.by)}</i>${esc(t.by)}</span>
-        <span class="wb-tpl-stat">${ic('w-play', 11)}${fmtUses(t.uses)}</span>
-        <span class="wb-tpl-stat">${steps.length} steps</span>
-        <span class="wb-tpl-go">Use ${ic('right', 12)}</span>
-      </span>
+    return `<button class="wb-tc" data-tpl="${t.id}" data-cat="${t.tag}">
+      <span class="wb-tc-steps" aria-hidden="true">${steps.map((n) => `<i class="wb-tc-step">${ic(nodeIcon(n), 12)}</i>`).join('')}</span>
+      <b>${esc(t.name)}</b>
+      <small>${esc(t.sub)}</small>
+      <span class="wb-tc-foot"><span class="wb-tc-cat"><i></i>${t.tag}</span><span>${steps.length} steps</span><span>${fmtUses(t.uses)} uses</span><span class="wb-tc-go">Use ${ic('right', 12)}</span></span>
     </button>`
   }
+  function dd(id, label, value, open, items) {
+    return `<div class="wb-dd">
+      <button class="wb-dd-btn${open ? ' open' : ''}" data-dd="${id}" aria-haspopup="menu" aria-expanded="${open}">${label}${value ? `<b>${value}</b>` : ''}${ic('down', 12)}</button>
+      ${open ? `<div class="menu wb-dd-menu" role="menu">${items}</div>` : ''}
+    </div>`
+  }
   function renderTemplates() {
-    $('#wfxTitle').innerHTML = `<span class="wb-page-t">Templates</span>`
-    $('#wfxActions').innerHTML = `<button class="btn secondary" id="wfBlank">${ic('w-plus', 14)}Start from scratch</button>`
-    const cats = ['All', 'Build', 'Review', 'Test', 'Security', 'Ops']
+    $('#wfxTitle').innerHTML = `<span class="wb-page-t">Templates</span><span class="wb-page-count">${TEMPLATES.length}</span>`
+    $('#wfxActions').innerHTML = `<button class="btn primary" id="wfBlank">${ic('w-plus', 14)}New workflow</button>`
+    W.cats = W.cats || []
+    W.sort = W.sort || 'popular'
     const q = W.q.toLowerCase()
-    const browsing = W.filter === 'All' && !q
-    const items = TEMPLATES.filter((t) => (W.filter === 'All' || t.tag === W.filter) && (!q || (t.name + t.sub + t.by + t.tag).toLowerCase().includes(q)))
-    const sorted = W.sort === 'new' ? items.slice().reverse() : items.slice().sort((a, b) => b.uses - a.uses)
-    body.innerHTML = `<div class="wb-tpls">
-        <div class="wb-hero">
-          <h1>Start from a workflow that already works</h1>
-          <p>${TEMPLATES.length} templates from Revolte and teams like yours. Every one opens in the builder, ready to change.</p>
-          <label class="wb-hero-search">${ic('w-search', 16)}<input id="wfTplQ" placeholder="Search templates, tools or teams" value="${esc(W.q)}" autocomplete="off" /></label>
-          <div class="wb-seg wb-cats" id="wfTplSeg" role="tablist" aria-label="Category">${cats
-            .map((c) => `<button role="tab" class="${W.filter === c ? 'on' : ''}" data-tpl-filter="${c}">${c}<span>${c === 'All' ? TEMPLATES.length : TEMPLATES.filter((t) => t.tag === c).length}</span></button>`)
-            .join('')}</div>
+    let items = TEMPLATES.filter((t) => (!W.cats.length || W.cats.includes(t.tag)) && (!q || (t.name + t.sub + t.by + t.tag).toLowerCase().includes(q)))
+    items = items.slice()
+    if (W.sort === 'popular') items.sort((a, b) => b.uses - a.uses)
+    if (W.sort === 'new') items.reverse()
+    if (W.sort === 'az') items.sort((a, b) => a.name.localeCompare(b.name))
+    if (W.sort === 'steps') items.sort((a, b) => a.nodes().length - b.nodes().length)
+    const catLabel = !W.cats.length ? 'All' : W.cats.length === 1 ? W.cats[0] : `${W.cats.length} selected`
+    body.innerHTML = `<div class="wb-tpls ent">
+        <div class="wb-bar">
+          <label class="wfp-search wb-bar-search">${ic('w-search', 14)}<input id="wfTplQ" placeholder="Search templates" value="${esc(W.q)}" autocomplete="off" /></label>
+          ${dd('cat', 'Category', catLabel, W.dd === 'cat', `<span class="menu-label">Category</span>${CATS.map((c) => `<button type="button" role="menuitemcheckbox" aria-checked="${W.cats.includes(c)}" data-cat-pick="${c}"><span class="wb-dd-box">${ic('check', 11)}</span>${c}<em>${TEMPLATES.filter((t) => t.tag === c).length}</em></button>`).join('')}${W.cats.length ? `<div class="menu-sep"></div><button type="button" data-cat-clear>Clear filter</button>` : ''}`)}
+          ${dd('sort', 'Sort', SORTS.find(([k]) => k === W.sort)[1], W.dd === 'sort', SORTS.map(([k, l]) => `<button type="button" role="menuitemradio" aria-checked="${W.sort === k}" data-sort-pick="${k}">${l}${W.sort === k ? ic('check', 13) : ''}</button>`).join(''))}
+          ${W.cats.length ? `<span class="wb-chipsel">${W.cats.map((c) => `<button class="wb-fchip" data-cat-pick="${c}" aria-label="Remove ${c} filter">${c}${ic('close', 11)}</button>`).join('')}</span>` : ''}
+          <span class="grow"></span>
+          <span class="wb-count-t">${items.length === TEMPLATES.length ? `${items.length} templates` : `${items.length} of ${TEMPLATES.length}`}</span>
         </div>
-        ${
-          browsing
-            ? `<section class="wb-shelf"><div class="wb-shelf-head"><h2>Featured</h2><span>Picked by the Revolte team</span></div>
-                <div class="wb-tpl-grid featured">${TEMPLATES.filter((t) => t.featured).map((t) => tplCard(t, true)).join('')}</div></section>`
-            : ''
-        }
-        <section class="wb-shelf">
-          <div class="wb-shelf-head"><h2>${browsing ? 'All templates' : W.filter === 'All' ? 'Results' : W.filter}</h2><span>${sorted.length} template${sorted.length === 1 ? '' : 's'}</span>
-            <span class="grow"></span>
-            <div class="wb-sort" role="radiogroup" aria-label="Sort">${[['popular', 'Popular'], ['new', 'Newest']].map(([k, l]) => `<button role="radio" aria-checked="${(W.sort || 'popular') === k}" class="${(W.sort || 'popular') === k ? 'on' : ''}" data-tpl-sort="${k}">${l}</button>`).join('')}</div>
-          </div>
-          <div class="wb-tpl-grid">${
-            sorted.length ? sorted.map((t) => tplCard(t)).join('') : `<p class="wb-none">No templates match “${esc(W.q)}”. <button class="linkish" id="wfClearQ">Clear search</button></p>`
-          }</div>
-        </section>
+        <div class="wb-tc-grid">${
+          items.length ? items.map(tplCard).join('') : `<p class="wb-none">No templates match. <button class="linkish" id="wfClearQ">Clear search and filters</button></p>`
+        }</div>
       </div>`
     hydrate(body)
     hydrate($('#wfxTitle'))
     hydrate($('#wfxActions'))
-    slideThumb($('#wfTplSeg'), (c) => c.classList.contains('on'))
     const inp = $('#wfTplQ')
     inp.oninput = () => {
       W.q = inp.value
       const pos = inp.selectionStart
-      const top = $('.wb-tpls', body).scrollTop
       renderTemplates()
       const n = $('#wfTplQ')
       n.focus()
       n.setSelectionRange(pos, pos)
-      $('.wb-tpls', body).scrollTop = top
     }
     $('#wfBlank').onclick = () => openBuilder(true)
     const clr = $('#wfClearQ')
-    if (clr) clr.onclick = () => ((W.q = ''), renderTemplates())
-    $$('[data-tpl-sort]', body).forEach((b) => (b.onclick = () => ((W.sort = b.dataset.tplSort), renderTemplates())))
+    if (clr) clr.onclick = () => ((W.q = ''), (W.cats = []), renderTemplates())
     renderSidebar()
   }
+  document.addEventListener('click', (e) => {
+    if (shell.dataset.app !== 'workflows' || W.view !== 'templates') return
+    const t = e.target
+    const ddb = t.closest('[data-dd]')
+    if (ddb) return (W.dd = W.dd === ddb.dataset.dd ? null : ddb.dataset.dd), renderTemplates()
+    const cp = t.closest('[data-cat-pick]')
+    if (cp) {
+      const c = cp.dataset.catPick
+      W.cats = W.cats.includes(c) ? W.cats.filter((x) => x !== c) : [...W.cats, c]
+      return renderTemplates()
+    }
+    if (t.closest('[data-cat-clear]')) return (W.cats = []), (W.dd = null), renderTemplates()
+    const sp = t.closest('[data-sort-pick]')
+    if (sp) return (W.sort = sp.dataset.sortPick), (W.dd = null), renderTemplates()
+    if (W.dd && !t.closest('.wb-dd')) (W.dd = null), renderTemplates()
+  })
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && W.dd && ((W.dd = null), renderTemplates()))
 
   // Leaving with unsaved work: keep it (it is still there when you come back).
   window.__wf = { W, setMode, render }
