@@ -819,3 +819,11 @@
 .wb-cat-tabs button span { font-size: 11px; color: var(--disabled-foreground); font-variant-numeric: tabular-nums; }
 .wb-cat-tabs button.on span { color: var(--subtle-foreground); }
 @media (max-width: 600px) { .wb-cat-tabs { max-width: 100%; overflow-x: auto; } }
+
+/* Search box behaves like the home composer: quiet border at rest, a slightly brighter border when focused, no glow ring. */
+.wb-t3-big { border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--surface); transition: border-color 200ms ease; }
+.wb-t3-big:focus-within { border-color: rgba(var(--ov), 0.2); box-shadow: none; }
+.wb-t3-big input:focus, .wb-t3-big input:focus-visible { outline: 0; box-shadow: none; }
+/* Even rhythm: title → subtitle → search. */
+.wb-t3-hero h1 { line-height: 32px; }
+.wb-t3-hero p { margin: 4px 0 20px; font-size: 14px; line-height: 20px; }
