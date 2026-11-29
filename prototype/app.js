@@ -567,13 +567,11 @@
         h(`<div class="card plan">
           <div class="card-head">${PLAN_FOLDER_SM}Plan${version > 1 ? ` <em style="font-style:normal;color:var(--subtle-foreground);font-weight:400">v${version}</em>` : ''}<span class="meta">~ 2 mins</span></div>
           <div class="plan-sum">
-            <p>An internal dashboard for webhook deliveries from the last 24 hours, with automatic retries and on-call alerts. ${tasks.length} tasks, built and verified in about 2 minutes.</p>
-            <ul>
-              <li>Lists every delivery with its status and attempts</li>
-              <li>Retries failures with exponential backoff, capped at 6 hours</li>
-              <li>Alerts on-call when the last attempt fails</li>
-              ${tasks.filter((t) => t.extra).map((t) => `<li class="ps-new">${esc(t.t)}</li>`).join('')}
-            </ul>
+            <span class="ps-label">Summary</span>
+            <p>A dashboard of webhook deliveries from the last 24 hours, with automatic retries and on-call alerts. ${tasks.length} tasks, about 2 mins.</p>
+            <span class="ps-label">Background</span>
+            <p class="ps-muted">Failed deliveries are only found when customers complain today. This makes them visible and retries them before anyone notices.</p>
+            ${tasks.filter((t) => t.extra).map((t) => `<p class="ps-new">${esc(t.t)}</p>`).join('')}
           </div>
           <div class="card-foot">
             <button class="btn primary" data-act="approve" data-tip="Approve plan" data-kbd="mod+enter">Approve plan</button>
@@ -620,7 +618,9 @@
         <button class="icon-btn" id="planCopy" aria-label="Copy plan">${ic('copy')}</button>
         <button class="icon-btn" id="planClose" aria-label="Close plan">${ic('close')}</button></div>
       <h3>Summary</h3>
-      <p>Build an internal dashboard that lists webhook deliveries from the last 24 hours, retries failed ones with exponential backoff and alerts on-call when the last attempt fails. ${tasks.length} tasks, about 2 minutes.</p>
+      <p>Build an internal dashboard that lists webhook deliveries from the last 24 hours, retries failed ones with exponential backoff and alerts on-call when the last attempt fails. Tasks: ${tasks.length} · Estimated effort: about 2 minutes.</p>
+      <h3>Background</h3>
+      <p>Webhook failures are only noticed when a customer reports a missing event. The repository already sends webhooks but keeps no delivery history, so there is nothing to look at or retry from.</p>
       <h3>Decisions</h3>
       <table><tr><th>Question</th><th>Answer</th></tr>
         ${QUESTIONS.map((q, i) => `<tr><td>${esc(q.q)}</td><td>${esc(answers[i])}</td></tr>`).join('')}</table>
@@ -629,12 +629,25 @@
         <tr><td>Deliveries list with status and attempts</td><td>Editing webhook endpoints</td></tr>
         <tr><td>Retry with backoff, capped at 6 hours</td><td>Replaying delivered events</td></tr>
         <tr><td>On-call alert after the last attempt</td><td>Alert routing rules</td></tr></table>
-      <h3>Tasks</h3>
-      <table><tr><th>#</th><th>Task</th><th>Area</th><th>Effort</th><th>After</th></tr>
+      <h3>Sub-tasks</h3>
+      <table><tr><th>#</th><th>Task</th><th>Area</th><th>Effort</th><th>Depends on</th></tr>
         ${tasks.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.t)}</td><td>${t.area}</td><td>${t.effort}</td><td>${t.after}</td></tr>`).join('')}</table>
       <h3>Proposed changes</h3>
       <table><tr><th>File</th><th>Action</th></tr>
-        ${files.map((f) => `<tr><td class="mono">${f}</td><td>${FILES[f].some((l) => l.p === 0) ? 'Edit' : 'Create'}</td></tr>`).join('')}</table>`
+        ${files.map((f) => `<tr><td class="mono">${f}</td><td>${FILES[f].some((l) => l.p === 0) ? 'Edit' : 'New'}</td></tr>`).join('')}</table>
+      <p><b>Design direction:</b> a quiet operations view. Status and attempts lead, and failures stand out without alarm colours everywhere.</p>
+      <p><b>Technical approach:</b> a background job retries with exponential backoff. The dashboard reads delivery records, and the alert fires once, after the final attempt.</p>
+      <h3>Risks &amp; assumptions</h3>
+      <ul>
+        <li>Seeded sample data stands in for real deliveries until a live source is connected.</li>
+        <li>On-call is reached by email; paging tools are out of scope.</li>
+      </ul>
+      <h3>Verification plan</h3>
+      <ul class="checks">
+        <li>Tests, type-check and lint pass.</li>
+        <li>A failed delivery retries on schedule and stops after the last attempt.</li>
+        <li>The preview shows the deliveries list and responds over HTTP.</li>
+      </ul>`
     $('#planClose').onclick = closePlan
     $('#planCopy').onclick = () => toast('Plan copied')
   }
