@@ -1198,10 +1198,8 @@
     if (S.planOpen) closePlan()
     renderPreview()
     const land = () => {
-      // If the user closed the pane, respect it: switch quietly and flag the news on the reopen button.
-      const wasClosed = shell.dataset.pane === 'closed'
-      showTab('sandbox', { enter: !wasClosed })
-      if (wasClosed) (shell.dataset.pane = 'closed'), paneNews('Preview is ready')
+      // The finished preview always opens, even if the pane was collapsed: it is the payoff of the run.
+      showTab('sandbox', { enter: true })
       freshen()
     }
     if (S.tab === 'code' && shell.dataset.pane !== 'closed') {
