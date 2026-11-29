@@ -1375,6 +1375,7 @@
   const SIZE_NOTE = { small: 'Good for most apps', medium: 'Faster builds and tests', large: 'Heavy builds and monorepos' }
   function renderSize() {
     $$('#envSizes [data-size]').forEach((b) => b.setAttribute('aria-checked', b.dataset.size === draft.size))
+    $('#envSizes').style.setProperty('--i', ['small', 'medium', 'large'].indexOf(draft.size))
     const cpu = +SIZES[draft.size].split(' ')[0]
     $$('#envCores i').forEach((c, i) => {
       c.style.transitionDelay = i * 30 + 'ms'

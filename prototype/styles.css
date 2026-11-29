@@ -3707,3 +3707,38 @@ kbd.k {
 .pf-btn:hover { background: var(--hover); }
 .superseded .plan-file { opacity: 0.65; }
 @media (prefers-reduced-motion: reduce) { .plan-file:hover .pf-folder { transform: none; } }
+
+/* S / M / L: a soft track with one thumb that slides to the picked size. */
+.msz {
+  position: relative;
+  gap: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(var(--ov), 0.05);
+  box-shadow: inset 0 0 0 1px rgba(var(--ov), 0.06);
+}
+.msz-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 30px;
+  height: 26px;
+  border-radius: 6px;
+  background: rgba(var(--ov), 0.14);
+  box-shadow: inset 0 1px 0 rgba(var(--ov), 0.08), 0 1px 2px rgba(0, 0, 0, 0.35);
+  transform: translateX(calc(var(--i, 0) * 30px));
+  transition: transform 240ms var(--ease-out);
+}
+.msz button {
+  position: relative;
+  width: 30px;
+  height: 26px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--subtle-foreground);
+}
+.msz button[aria-checked='true'] { background: none; color: var(--foreground); }
+@media (prefers-reduced-motion: reduce) { .msz-thumb { transition: none; } }
