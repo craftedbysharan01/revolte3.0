@@ -38,37 +38,37 @@
   const appr = (msg) => Object.assign(approval(), { message: msg })
   const branch = (on) => Object.assign(ifelse(), { on: on || 'passes' })
   const TEMPLATES = [
-    { id: 't1', tag: 'Build', featured: true, by: 'Revolte', uses: 2400, name: 'Jira story, full flow with QA agent', sub: 'Plan and build the story with the QA agent, open a draft PR, move the Jira issue and comment on it',
+    { id: 't1', tag: 'Build', featured: true, by: 'Revolte', uses: 2400, name: 'Jira story to PR, with QA', sub: 'Builds the story, tests it, opens a draft PR and updates the Jira ticket.',
       nodes: () => [trig('event'), agent('qa'), act('github'), act('jira')] },
-    { id: 't2', tag: 'Build', by: 'Revolte', uses: 1900, name: 'Chat, build with QA agent, PR', sub: 'Plan and build the task with the QA agent, then open a draft PR',
+    { id: 't2', tag: 'Build', by: 'Revolte', uses: 1900, name: 'Chat to PR, with QA', sub: 'Builds what you ask for, has QA test it, then opens a draft PR.',
       nodes: () => [trig('manual'), agent('developer'), agent('qa'), act('github')] },
-    { id: 't3', tag: 'Build', featured: true, by: 'Revolte', uses: 3100, name: 'Chat, build, PR', sub: 'Plan and build the task, then open a draft PR',
+    { id: 't3', tag: 'Build', featured: true, by: 'Revolte', uses: 3100, name: 'Chat to PR', sub: 'Builds what you ask for and opens a draft PR.',
       nodes: () => [trig('manual'), agent('developer'), act('github')] },
-    { id: 't4', tag: 'Review', featured: true, by: 'Revolte', uses: 1600, name: 'Review every pull request', sub: 'When a PR opens, the code reviewer checks it and a person approves the verdict',
+    { id: 't4', tag: 'Review', featured: true, by: 'Revolte', uses: 1600, name: 'Review every PR', sub: 'Reviews each new PR. Someone signs off before the review is posted.',
       nodes: () => [gh(), agent('reviewer'), appr('Approve the review before it is posted')] },
-    { id: 't5', tag: 'Test', by: 'QA guild', uses: 980, name: 'Nightly test run', sub: 'Run the full suite every night and open a Jira issue when something fails',
+    { id: 't5', tag: 'Test', by: 'QA guild', uses: 980, name: 'Nightly test run', sub: 'Runs the full test suite each night and files a Jira issue if anything breaks.',
       nodes: () => [sched('Every day at 9:00'), agent('qa'), branch('fails'), act('jira', 'Add a comment to the issue')] },
-    { id: 't6', tag: 'Test', by: 'QA guild', uses: 870, name: 'Test every pull request', sub: 'Write and run tests for each new PR, then comment with the results',
+    { id: 't6', tag: 'Test', by: 'QA guild', uses: 870, name: 'Test every PR', sub: 'Writes tests for each new PR, runs them and comments with the results.',
       nodes: () => [gh(), agent('qa'), act('github', 'Comment on the pull request')] },
-    { id: 't7', tag: 'Security', by: 'Security team', uses: 640, name: 'Weekly dependency audit', sub: 'Audit dependencies every week and ask a person to approve the fixes',
+    { id: 't7', tag: 'Security', by: 'Security team', uses: 640, name: 'Weekly dependency audit', sub: 'Checks your dependencies every week. Someone approves the fixes.',
       nodes: () => [sched('Every weekday at 9:00'), script('pnpm audit --prod'), agent('reviewer'), appr('Approve the dependency fixes')] },
-    { id: 't8', tag: 'Security', by: 'Security team', uses: 520, name: 'Secrets scan on pull requests', sub: 'Scan each PR for leaked keys and block it with a comment when one is found',
+    { id: 't8', tag: 'Security', by: 'Security team', uses: 520, name: 'Secret scan on PRs', sub: 'Looks for leaked keys in each PR and blocks it with a comment if it finds one.',
       nodes: () => [gh(), script('gitleaks detect --redact'), agent('reviewer'), branch('fails'), act('github', 'Comment on the pull request')] },
-    { id: 't9', tag: 'Review', by: 'Priya S.', uses: 430, name: 'Second-opinion review', sub: 'Ask the code reviewer for a verdict on your branch before you request a human review',
+    { id: 't9', tag: 'Review', by: 'Priya S.', uses: 430, name: 'Second opinion', sub: 'Gets a code review on your branch before you ask a teammate.',
       nodes: () => [trig('manual'), agent('reviewer'), appr('Check the verdict before requesting review')] },
-    { id: 't10', tag: 'Build', by: 'Platform team', uses: 760, name: 'Fix a failing build', sub: 'When CI fails, the developer finds the cause, QA verifies the fix and a PR opens',
+    { id: 't10', tag: 'Build', by: 'Platform team', uses: 760, name: 'Fix a broken build', sub: 'When CI fails, finds the cause, fixes it and opens a PR.',
       nodes: () => [gh(), agent('developer'), agent('qa'), act('github')] },
-    { id: 't11', tag: 'Ops', by: 'Platform team', uses: 350, name: 'Release notes from merged PRs', sub: 'Draft release notes from what merged this week, then approve before they post',
+    { id: 't11', tag: 'Ops', by: 'Platform team', uses: 350, name: 'Weekly release notes', sub: 'Writes release notes from this week\'s merged PRs. You approve them before they go out.',
       nodes: () => [sched('Every weekday at 9:00'), agent('developer'), appr('Approve the release notes'), act('github', 'Comment on the pull request')] },
-    { id: 't12', tag: 'Ops', by: 'Revolte', uses: 1200, name: 'Weekly dependency bumps', sub: 'Update dependencies every week, run the tests and open one tidy PR',
+    { id: 't12', tag: 'Ops', by: 'Revolte', uses: 1200, name: 'Weekly dependency updates', sub: 'Updates packages each week, runs the tests and opens one PR.',
       nodes: () => [sched('Every weekday at 9:00'), agent('developer'), agent('qa'), act('github')] },
-    { id: 't13', tag: 'Build', by: 'Marco L.', uses: 690, name: 'Jira bug to fix', sub: 'When a bug is filed, reproduce it, fix it, open a PR and update the Jira issue',
+    { id: 't13', tag: 'Build', by: 'Marco L.', uses: 690, name: 'Jira bug to fix', sub: 'Reproduces a new bug, fixes it, opens a PR and updates the ticket.',
       nodes: () => [Object.assign(trig('event'), { event: 'Issue is created' }), agent('developer'), agent('qa'), act('github'), act('jira')] },
-    { id: 't14', tag: 'Review', by: 'Design systems', uses: 280, name: 'Design review gate', sub: 'Review UI changes against the design system and get sign-off in Jira',
+    { id: 't14', tag: 'Review', by: 'Design systems', uses: 280, name: 'Design review', sub: 'Checks UI changes against your design system and asks for sign-off in Jira.',
       nodes: () => [trig('manual'), agent('reviewer'), appr('Sign off the UI changes'), act('jira', 'Add a comment to the issue')] },
-    { id: 't15', tag: 'Test', by: 'QA guild', uses: 410, name: 'Flaky test hunter', sub: 'Rerun the suite overnight, find tests that flip and open a PR that steadies them',
+    { id: 't15', tag: 'Test', by: 'QA guild', uses: 410, name: 'Flaky test hunter', sub: 'Reruns the suite overnight to find flaky tests, then opens a PR to fix them.',
       nodes: () => [sched('Every day at 9:00'), agent('qa'), agent('developer'), act('github')] },
-    { id: 't16', tag: 'Ops', by: 'Platform team', uses: 300, name: 'Incident triage', sub: 'When an incident ticket lands, gather logs, suggest a cause and post it to the issue',
+    { id: 't16', tag: 'Ops', by: 'Platform team', uses: 300, name: 'Incident triage', sub: 'When an incident ticket comes in, pulls the logs and posts a likely cause.',
       nodes: () => [Object.assign(trig('event'), { event: 'Issue gets a label' }), agent('developer'), act('jira', 'Add a comment to the issue')] },
   ]
 
@@ -897,7 +897,7 @@
   const fmtUses = (n) => (n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : String(n))
   const initials = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
   const CATS = ['Build', 'Review', 'Test', 'Security', 'Ops']
-  const SORTS = [['popular', 'Most used'], ['new', 'Newest'], ['az', 'Name A–Z'], ['steps', 'Fewest steps']]
+  const SORTS = [['popular', 'Most used'], ['new', 'Newest'], ['az', 'Name'], ['steps', 'Fewest steps']]
   // Template card: icon tile, title, one-line summary, two tags (type + category).
   function tplCard(t) {
     const steps = t.nodes()
@@ -935,8 +935,7 @@
     body.innerHTML = `<div class="wb-tpls t3" data-icons="${W.iconStyle}">
         <div class="wb-t3-hero">
           <h1>Workflow templates</h1>
-          <p>Ready-made flows to run or adapt.</p>
-          <label class="wb-hero-search wb-t3-big">${ic('w-search', 17)}<input id="wfTplQ" placeholder="Search ${TEMPLATES.length} templates by name, tool or team" value="${esc(W.q)}" autocomplete="off" />${W.q ? `<button class="icon-btn" id="wfClearQ2" aria-label="Clear search">${ic('close', 12)}</button>` : '<kbd>/</kbd>'}</label>
+          <label class="wb-hero-search wb-t3-big">${ic('w-search', 17)}<input id="wfTplQ" placeholder="Search templates" value="${esc(W.q)}" autocomplete="off" />${W.q ? `<button class="icon-btn" id="wfClearQ2" aria-label="Clear search">${ic('close', 12)}</button>` : '<kbd>/</kbd>'}</label>
         </div>
         <section class="wb-t3-sec">
           <div class="wb-t3-head"><div class="wb-seg wb-cat-tabs" id="wfCatTabs" role="tablist" aria-label="Category">${['All', ...CATS]

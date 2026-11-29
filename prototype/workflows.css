@@ -859,3 +859,5 @@
 @media (max-width: 800px) { .wb-iconvar { display: none; } }
 
 .wb-cat-tabs button span { display: none; }
+
+.wb-t3-hero h1 { margin-bottom: 20px; }
