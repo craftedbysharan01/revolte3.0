@@ -693,3 +693,9 @@
 .wb-pop-flow i:first-child i[data-i] { color: color-mix(in srgb, var(--g1) 55%, #fff); }
 .wb-pop-flow b { background: rgba(var(--ov), 0.18); }
 .wb-pop:hover .wb-pop-thumb { box-shadow: inset 0 0 0 1px rgba(var(--ov), 0.18), 0 14px 30px rgba(0, 0, 0, 0.4); }
+
+/* Templates page: no header bar. With the sidebar closed, only its open button floats top-left. */
+.wfx { position: relative; }
+.wfx.tpl-view .wfx-head { display: none; }
+[data-sidebar='closed'] .wfx.tpl-view .wfx-head { display: flex; position: absolute; top: 0; left: 0; z-index: 4; border: 0; background: none; }
+[data-sidebar='closed'] .wfx.tpl-view .wfx-head > :not([data-sb-open]) { display: none; }

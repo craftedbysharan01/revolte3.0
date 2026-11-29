@@ -221,6 +221,8 @@
   const body = $('#wfxBody')
   function render() {
     renderSidebar()
+    // The templates page has no header bar; the builder does.
+    $('#wfx').classList.toggle('tpl-view', W.view === 'templates')
     if (W.view === 'templates') return renderTemplates()
     renderHead()
     const wasCanvas = $('.wb-canvas', body)
