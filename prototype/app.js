@@ -255,19 +255,20 @@
     { id: 'developer', name: 'Developer', sub: 'Plans, writes and ships the code' },
     { id: 'qa', name: 'QA', sub: 'Tests it and reports what breaks' },
   ]
-  S.agent = null
+  // Every chat runs with an agent; Developer is the default until the user picks another.
+  S.agent = 'developer'
   // Once a chat starts, its agent is fixed: the reply row shows it as a plain label (or nothing if
   // no agent was picked) and the Overview pane names it. Only the home composer can change it.
   S.chatAgent = null
   function renderChatAgent() {
     const a = AGENTS.find((x) => x.id === S.chatAgent)
     const b = $('.reply-meta [data-agent-btn]')
-    b.hidden = !a
+    b.hidden = false
     b.disabled = true
     b.classList.add('locked', 'picked')
-    $('.agent-l', b).textContent = a ? a.name : ''
-    b.setAttribute('aria-label', a ? `Agent for this chat: ${a.name}` : 'No agent')
-    b.dataset.tip = a ? `${a.name} agent · set when the chat started` : ''
+    $('.agent-l', b).textContent = a ? a.name : 'No agent'
+    b.setAttribute('aria-label', a ? `Agent for this chat: ${a.name}` : 'No agent for this chat')
+    b.dataset.tip = (a ? `${a.name} agent` : 'No agent') + ' · set when the chat started'
     $('#agentRow').hidden = !a
     if (a) $('#agentRowName').textContent = a.name
   }
@@ -1882,6 +1883,7 @@
   hydrate(document)
   opticalIcons(document)
   renderRepo(false)
+  renderAgents()
   if (small()) shell.dataset.sidebar = 'closed'
   renderProgress()
   homeInput.focus()
