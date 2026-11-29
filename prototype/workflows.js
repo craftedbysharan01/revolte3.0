@@ -876,14 +876,20 @@
           items.length
             ? items
                 .map(
-                  (t) => `<button class="wb-tpl" data-tpl="${t.id}">
-                    <span class="wb-tpl-flow">${t
-                      .nodes()
-                      .map((n) => `<i class="wb-tpl-step">${ic(nodeIcon(n), 12)}</i>`)
+                  (t) => {
+                    const steps = t.nodes()
+                    return `<button class="wb-tpl" data-tpl="${t.id}">
+                    <span class="wb-tpl-prev" aria-hidden="true">${steps
+                      .map((n) => `<span class="wb-tpl-node">${ic(nodeIcon(n), 12)}</span>`)
                       .join('<span class="wb-tpl-line"></span>')}</span>
-                    <b>${esc(t.name)}</b><small>${esc(t.sub)}</small>
-                    <span class="wb-tpl-foot"><em>${t.tag}</em><span>${t.nodes().length} steps</span><span class="grow"></span>${t.tools.map((x) => ic(x, 13)).join('')}</span>
+                    <span class="wb-tpl-copy">
+                      <span class="wb-tpl-meta">${t.tag} · ${steps.length} steps</span>
+                      <b>${esc(t.name)}</b>
+                      <small>${esc(t.sub)}</small>
+                    </span>
+                    <span class="wb-tpl-use">Use template ${ic('right', 13)}</span>
                   </button>`
+                  }
                 )
                 .join('')
             : `<p class="wb-none">No templates match. <button class="linkish" id="wfClearQ">Clear search</button></p>`
