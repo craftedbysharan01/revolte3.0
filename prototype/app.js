@@ -566,9 +566,15 @@
       const card = say(
         h(`<div class="card plan">
           <div class="card-head">${PLAN_FOLDER_SM}Plan${version > 1 ? ` <em style="font-style:normal;color:var(--subtle-foreground);font-weight:400">v${version}</em>` : ''}<span class="meta">~ 2 mins</span></div>
-          <ol class="plan-list${tasks.length > 3 ? ' clipped' : ''}">${tasks.map((t, i) => `<li><span class="num">${i + 1}</span>${esc(t.t)}</li>`).join('')}${
-            tasks.length > 3 ? `<li class="plan-more"><button type="button" data-act="more" aria-expanded="false">View ${tasks.length - 3} more${ic('down', 12)}</button></li>` : ''
-          }</ol>
+          <div class="plan-sum">
+            <p>An internal dashboard for webhook deliveries from the last 24 hours, with automatic retries and on-call alerts. ${tasks.length} tasks, built and verified in about 2 minutes.</p>
+            <ul>
+              <li>Lists every delivery with its status and attempts</li>
+              <li>Retries failures with exponential backoff, capped at 6 hours</li>
+              <li>Alerts on-call when the last attempt fails</li>
+              ${tasks.filter((t) => t.extra).map((t) => `<li class="ps-new">${esc(t.t)}</li>`).join('')}
+            </ul>
+          </div>
           <div class="card-foot">
             <button class="btn primary" data-act="approve" data-tip="Approve plan" data-kbd="mod+enter">Approve plan</button>
             <button class="btn secondary" data-act="change">Ask for changes</button>
@@ -591,6 +597,8 @@
         </div>`
         resolve(result)
       }
+      // The full plan.md opens on the right by default; the card is the quick read.
+      if (!small()) openPlan()
       setAwaiting({
         placeholder: 'Give feedback on the plan',
         onReply: (text) => (bubble(text), settle('Revised', { change: text })),
@@ -598,13 +606,6 @@
       card.addEventListener('click', (e) => {
         const act = e.target.closest('[data-act]')
         if (!act) return
-        if (act.dataset.act === 'more') {
-          const list = $('.plan-list', card)
-          const open = list.classList.toggle('clipped') === false
-          act.setAttribute('aria-expanded', open)
-          act.innerHTML = (open ? 'Show less' : `View ${tasks.length - 3} more`) + ic(open ? 'up' : 'down', 12)
-          return
-        }
         if (act.dataset.act === 'approve') settle('Approved', { approved: true })
         else if (act.dataset.act === 'change') replyInput.focus()
         else openPlan()
