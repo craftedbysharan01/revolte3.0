@@ -169,23 +169,24 @@
     })
     col.addEventListener('pointerleave', () => col.classList.remove('lit'))
   }
-  // Credits: Revolte's single unit of AI usage (revolte.ai/pricing). This account is on Free:
-  // 20 credits a month, hard-capped, 4 already used in earlier chats. Each step of the run spends a little.
-  const CREDITS = { plan: 20, earlier: 4, chat: 0 }
+  // Usage is shown in dollars. Free users get $10 of usage; $2.40 already went on earlier chats.
+  // Each step of the run spends a little (one "unit" = 12 cents).
+  const UNIT = 0.12
+  const usd = (n) => '$' + n.toFixed(2)
+  const CREDITS = { plan: 10, earlier: 2.4, chat: 0 }
   function renderCredits(bump) {
     const used = CREDITS.earlier + CREDITS.chat
-    $('#creditsChat').textContent = CREDITS.chat
-    $('#creditsBtn em').textContent = CREDITS.chat === 1 ? 'credit' : 'credits'
-    $('#cpChat').textContent = CREDITS.chat
-    $('#cpMonth').textContent = used
+    $('#creditsChat').textContent = usd(CREDITS.chat)
+    $('#cpChat').textContent = usd(CREDITS.chat)
+    $('#cpMonth').textContent = usd(used)
     $('#cpBar').style.width = (CREDITS.earlier / CREDITS.plan) * 100 + '%'
     $('#cpBarChat').style.width = (Math.min(CREDITS.chat, CREDITS.plan - CREDITS.earlier) / CREDITS.plan) * 100 + '%'
     $('#credits').style.setProperty('--cp', Math.max(4, Math.min(100, (used / CREDITS.plan) * 100)))
     $('#credits').classList.toggle('warm', used >= CREDITS.plan * 0.8)
-    $('#upsellUsed').textContent = used
+    $('#upsellUsed').textContent = usd(used)
     $('#upsellBar').style.width = Math.min(100, (used / CREDITS.plan) * 100) + '%'
     $('#upsell').classList.toggle('warm', used >= CREDITS.plan * 0.8)
-    $('#creditsBtn').setAttribute('aria-label', `${CREDITS.chat} credits used in this chat, ${used} of ${CREDITS.plan} this month`)
+    $('#creditsBtn').setAttribute('aria-label', `${usd(CREDITS.chat)} used in this chat, ${usd(used)} of $10 free usage`)
     if (bump) {
       const b = $('#creditsBtn')
       b.classList.remove('bump')
@@ -194,7 +195,7 @@
     }
   }
   function spend(n) {
-    CREDITS.chat += n
+    CREDITS.chat = Math.round((CREDITS.chat + n * UNIT) * 100) / 100
     renderCredits(true)
   }
   function setCreditsPop(open) {
@@ -1316,7 +1317,7 @@
     undock()
     atBottom = true
     setAwaiting(null)
-    CREDITS.earlier += CREDITS.chat
+    CREDITS.earlier = Math.round((CREDITS.earlier + CREDITS.chat) * 100) / 100
     CREDITS.chat = 0
     setCreditsPop(false)
     renderCredits()
