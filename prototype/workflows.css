@@ -760,3 +760,9 @@
   .wb-cols, .wb-t3-grid { grid-template-columns: 1fr; }
   .wb-cols > :nth-child(3) { display: flex; }
 }
+
+/* One big centred search, no category chips. */
+.wb-t3-big { width: min(620px, 100%); height: 52px; padding: 0 18px; border-radius: 14px; gap: 12px; }
+.wb-t3-big input { font-size: 15px; }
+.wb-t3-hero p { margin-bottom: 28px; }
+.wb-t3-head .wb-fchip { margin-left: 10px; }
