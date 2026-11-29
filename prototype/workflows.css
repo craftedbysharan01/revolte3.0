@@ -864,3 +864,11 @@
 
 /* Name field: width is set to the exact text width in JS; no minimum, no field-sizing. */
 .wb-name input { min-width: 0; max-width: 40vw; field-sizing: fixed; }
+
+/* Filled glyphs: the outline icon's shapes are filled in with the glyph colour. */
+[data-glyph='solid'] .wb-t4 .wb-t3-tile svg :is(path, rect, circle, polygon, ellipse) { fill: currentColor; fill-opacity: 1; }
+[data-glyph='solid'] .wb-t4 .wb-t3-tile svg { stroke-width: 1.4; }
+.wb-iv-sep { width: 1px; height: 16px; margin: 0 4px; background: var(--border); }
+.wb-iconvar [data-glyphvar] i[data-i] { color: var(--muted-foreground); }
+.wb-iconvar [data-glyphvar='solid'] svg :is(path, polygon) { fill: currentColor; }
+.wb-iconvar [data-glyphvar].on i[data-i] { color: var(--foreground); }

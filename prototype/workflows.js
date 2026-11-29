@@ -940,7 +940,8 @@
     const browsing = !q && !W.cats.length
     const cur = W.cats[0] || 'All'
     W.iconStyle = W.iconStyle || 'mono'
-    body.innerHTML = `<div class="wb-tpls t3" data-icons="${W.iconStyle}">
+    W.glyph = W.glyph || 'line'
+    body.innerHTML = `<div class="wb-tpls t3" data-icons="${W.iconStyle}" data-glyph="${W.glyph}">
         <div class="wb-t3-hero">
           <h1>Workflow templates</h1>
           <label class="wb-hero-search wb-t3-big">${ic('w-search', 17)}<input id="wfTplQ" placeholder="Search templates" value="${esc(W.q)}" autocomplete="off" />${W.q ? `<button class="icon-btn" id="wfClearQ2" aria-label="Clear search">${ic('close', 12)}</button>` : '<kbd>/</kbd>'}</label>
@@ -956,6 +957,11 @@
               ['invert', 'White'],
             ]
               .map(([k, l]) => `<button role="radio" aria-checked="${W.iconStyle === k}" class="${W.iconStyle === k ? 'on' : ''}" data-iconvar="${k}" data-tip="${l}"><i class="wb-iv-sw ${k}"></i></button>`)
+              .join('')}<span class="wb-iv-sep"></span>${[
+              ['line', 'Outline icons'],
+              ['solid', 'Filled icons'],
+            ]
+              .map(([k, l]) => `<button role="radio" aria-checked="${W.glyph === k}" class="${W.glyph === k ? 'on' : ''}" data-glyphvar="${k}" data-tip="${l}">${ic('w-play', 12)}</button>`)
               .join('')}</div>
             ${dd('sort', 'Sort', SORTS.find(([k]) => k === W.sort)[1], W.dd === 'sort', SORTS.map(([k, l]) => `<button type="button" role="menuitemradio" aria-checked="${W.sort === k}" data-sort-pick="${k}">${l}${W.sort === k ? ic('check', 13) : ''}</button>`).join(''))}
           </div>
@@ -983,6 +989,7 @@
     if (clr2) clr2.onclick = (e) => (e.preventDefault(), (W.q = ''), renderTemplates(), $('#wfTplQ').focus())
     slideThumb($('#wfCatTabs'), (c) => c.classList.contains('on'))
     $$('[data-iconvar]', body).forEach((b) => (b.onclick = () => ((W.iconStyle = b.dataset.iconvar), renderTemplates())))
+    $$('[data-glyphvar]', body).forEach((b) => (b.onclick = () => ((W.glyph = b.dataset.glyphvar), renderTemplates())))
     $$('[data-pill]', body).forEach(
       (b) =>
         (b.onclick = () => {
