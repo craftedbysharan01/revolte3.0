@@ -3794,3 +3794,14 @@ kbd.k {
 .plan-sum li::before { content: ''; position: absolute; left: 4px; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: var(--subtle-foreground); }
 .plan-sum li.ps-new { color: var(--foreground); }
 .plan-sum li.ps-new::before { background: #8ea8ff; }
+
+/* plan.md header: a full-width filled strip, like the plan card's header in the chat. */
+.doc-head {
+  margin: 0 -20px 4px;
+  top: 0;
+  padding: 0 10px 0 20px;
+  height: 46px;
+  background: var(--background) linear-gradient(rgba(var(--ov), 0.05), rgba(var(--ov), 0.05));
+  border-bottom: 1px solid var(--border-subtle);
+}
+.doc-name { height: auto; padding: 0; background: none; gap: 8px; }
