@@ -596,7 +596,7 @@
         resolve(result)
       }
       // The full plan.md opens on the right by default; the card is the quick read.
-      if (!small()) openPlan()
+      if (!small()) shell.dataset.pane === 'closed' ? paneNews('Plan is ready to review', openPlan) : openPlan()
       setAwaiting({
         placeholder: 'Give feedback on the plan',
         onReply: (text) => (bubble(text), settle('Revised', { change: text })),
@@ -830,7 +830,74 @@
     showTab(b.dataset.tab)
   })
   $('#paneClose').addEventListener('click', () => (shell.dataset.pane = 'closed'))
-  $('#paneOpen').addEventListener('click', () => (shell.dataset.pane = paneWidth()))
+  // ---- Pane news: a dot on the reopen button instead of reopening a pane the user closed.
+  let paneNewsOpen = null
+  function paneNews(what, onOpen) {
+    paneNewsOpen = onOpen || null
+    const b = $('#paneOpen')
+    b.classList.add('has-dot')
+    b.dataset.tip = what + ' · Open pane'
+    b.setAttribute('aria-label', 'Open session pane, ' + what.toLowerCase())
+  }
+  function clearPaneNews() {
+    const b = $('#paneOpen')
+    b.classList.remove('has-dot')
+    b.dataset.tip = 'Open pane'
+    b.setAttribute('aria-label', 'Open session pane')
+  }
+  // ---- Resizable pane: drag its left edge; the width is remembered per layout (narrow / split / wide).
+  const pane = $('#pane')
+  let paneW = {}
+  try { paneW = JSON.parse(localStorage.getItem('revolte.paneW') || '{}') } catch (e) {}
+  const savePaneW = () => { try { localStorage.setItem('revolte.paneW', JSON.stringify(paneW)) } catch (e) {} }
+  function applyPaneW() {
+    const mode = shell.dataset.pane
+    if (mode !== 'closed') clearPaneNews()
+    if (paneW[mode] && mode !== 'closed') pane.style.setProperty('--pane-w', paneW[mode] + 'px')
+    else pane.style.removeProperty('--pane-w')
+  }
+  new MutationObserver(applyPaneW).observe(shell, { attributes: true, attributeFilter: ['data-pane'] })
+  $('#paneResize').addEventListener('pointerdown', (e) => {
+    if (shell.dataset.pane === 'closed' || e.button !== 0) return
+    e.preventDefault()
+    const handle = e.currentTarget
+    handle.setPointerCapture(e.pointerId)
+    const right = pane.getBoundingClientRect().right
+    const main = pane.parentElement.getBoundingClientRect()
+    const max = Math.max(360, main.width - 380)
+    shell.classList.add('resizing')
+    const move = (ev) => {
+      const w = Math.round(Math.min(max, Math.max(320, right - ev.clientX)))
+      paneW[shell.dataset.pane] = w
+      pane.style.setProperty('--pane-w', w + 'px')
+    }
+    const up = () => {
+      shell.classList.remove('resizing')
+      handle.removeEventListener('pointermove', move)
+      savePaneW()
+    }
+    handle.addEventListener('pointermove', move)
+    handle.addEventListener('pointerup', up, { once: true })
+    handle.addEventListener('pointercancel', up, { once: true })
+  })
+  $('#paneResize').addEventListener('dblclick', () => {
+    delete paneW[shell.dataset.pane]
+    savePaneW()
+    applyPaneW()
+  })
+  $('#paneResize').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    const w = pane.getBoundingClientRect().width + (e.key === 'ArrowLeft' ? 24 : -24)
+    paneW[shell.dataset.pane] = Math.round(Math.max(320, w))
+    applyPaneW()
+    savePaneW()
+  })
+  $('#paneResize').tabIndex = 0
+  $('#paneOpen').addEventListener('click', () => {
+    const open = paneNewsOpen
+    paneNewsOpen = null
+    open ? open() : (shell.dataset.pane = paneWidth())
+  })
 
   // ======================================================================
   // Code view: tree, editor, terminal
@@ -1102,8 +1169,10 @@
     if (S.planOpen) closePlan()
     renderPreview()
     const land = () => {
-      if (shell.dataset.pane === 'closed') shell.dataset.pane = 'split'
-      showTab('sandbox', { enter: true })
+      // If the user closed the pane, respect it: switch quietly and flag the news on the reopen button.
+      const wasClosed = shell.dataset.pane === 'closed'
+      showTab('sandbox', { enter: !wasClosed })
+      if (wasClosed) (shell.dataset.pane = 'closed'), paneNews('Preview is ready')
       freshen()
     }
     if (S.tab === 'code' && shell.dataset.pane !== 'closed') {

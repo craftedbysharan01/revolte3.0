@@ -3871,3 +3871,34 @@ kbd.k {
   [data-pane='split'] .pane,
   [data-pane='wide'] .pane { --pane-w: 52%; }
 }
+
+/* ---- Pane resize handle: a hairline on the pane's left edge that lights up on hover / drag ---- */
+.pane { position: relative; }
+.pane-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  z-index: 5;
+  width: 7px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.pane-resize::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 1px;
+  background: transparent;
+  transition: background-color 150ms ease;
+}
+.pane-resize:hover::after, .resizing .pane-resize::after, .pane-resize:focus-visible::after { background: #6f8fff; width: 2px; left: 2px; }
+.pane-resize:focus-visible { outline: none; }
+[data-pane='closed'] .pane-resize { display: none; }
+.resizing, .resizing * { cursor: col-resize !important; user-select: none; }
+.resizing .pane { transition: none; }
+/* News dot on the reopen button sits on the chat header, not the sidebar. */
+#paneOpen.has-dot::after { box-shadow: 0 0 0 2px var(--background); }
+@media (max-width: 760px) { .pane-resize { display: none; } }
