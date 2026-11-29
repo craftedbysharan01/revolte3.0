@@ -3905,3 +3905,6 @@ kbd.k {
 
 /* Live tab: the pinging dot follows the word, not between icon and text. */
 .ptab.live .ptab-live { flex-direction: row-reverse; }
+
+/* Less dead space under the last message, so the newest card sits just above the reply box. */
+.thread { padding-bottom: 20px; }
