@@ -276,7 +276,6 @@
         ? `<span class="wb-status warn"><i></i>Unsaved changes</span>`
         : `<span class="wb-status ok">${ic('check', 12)}Saved ${W.savedAt}</span>`
     $('#wfxTitle').innerHTML = `
-      ${W.saved ? '' : `<button class="wb-crumb" id="wfToTemplates">${ic('w-template', 14)}Templates</button><span class="wb-crumb-sep">/</span>`}
       <label class="wb-name" data-tip="Rename">
         <input id="wfName" value="${esc(W.name)}" placeholder="${esc(W.nodes.length ? autoName() : 'Untitled workflow')}" aria-label="Workflow name" spellcheck="false" />
         ${ic('w-pencil', 12)}
