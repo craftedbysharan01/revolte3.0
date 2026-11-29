@@ -941,8 +941,9 @@
             ${dd('sort', 'Sort', SORTS.find(([k]) => k === W.sort)[1], W.dd === 'sort', SORTS.map(([k, l]) => `<button type="button" role="menuitemradio" aria-checked="${W.sort === k}" data-sort-pick="${k}">${l}${W.sort === k ? ic('check', 13) : ''}</button>`).join(''))}
           </div>
           <div class="wb-t3-grid">${
-            items.length ? items.map(tplCard).join('') : `<p class="wb-none">No templates match. <button class="linkish" id="wfClearQ">Clear search and filters</button></p>`
+            items.length ? items.slice(0, W.showAll ? items.length : 12).map(tplCard).join('') : `<p class="wb-none">No templates match. <button class="linkish" id="wfClearQ">Clear search and filters</button></p>`
           }</div>
+          ${items.length > 12 && !W.showAll ? `<div class="wb-more"><button class="btn secondary" id="wfShowAll">Show ${items.length - 12} more</button></div>` : ''}
         </section>
       </div>`
     hydrate(body)
@@ -957,6 +958,8 @@
     }
     const clr = $('#wfClearQ')
     if (clr) clr.onclick = () => ((W.q = ''), (W.cats = []), renderTemplates())
+    const more = $('#wfShowAll')
+    if (more) more.onclick = () => ((W.showAll = true), renderTemplates())
     const clr2 = $('#wfClearQ2')
     if (clr2) clr2.onclick = (e) => (e.preventDefault(), (W.q = ''), renderTemplates(), $('#wfTplQ').focus())
     $$('[data-pill]', body).forEach(
