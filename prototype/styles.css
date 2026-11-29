@@ -3779,3 +3779,7 @@ kbd.k {
 /* Pane tabs: no track behind them, only the sliding thumb glides under the active tab. */
 .ptabs.has-thumb { padding: 0; background: none; box-shadow: none; border-radius: 0; }
 .ptabs.has-thumb > .thumb { border-radius: 8px; }
+
+/* Upgrade sits flush in the card at rest (just text); it only becomes a pill on hover / focus. */
+.ups-pill { background: transparent; margin-right: -5px; }
+.upsell:hover .ups-pill, .upsell:focus-visible .ups-pill { background: var(--selected); color: var(--foreground); }
