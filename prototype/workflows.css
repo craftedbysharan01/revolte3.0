@@ -873,14 +873,14 @@
 .wb-iconvar [data-glyphvar='solid'] svg :is(path, polygon) { fill: currentColor; }
 .wb-iconvar [data-glyphvar].on i[data-i] { color: var(--foreground); }
 
-/* Template category palette, v2: muted, earthy tones that sit well on the dark UI instead of stock neon. */
-.wb-t4 { --c: 217, 130, 91; }                 /* Build: clay */
-.wb-t4[data-cat='Review'] { --c: 143, 181, 154; }   /* Review: sage */
-.wb-t4[data-cat='Test'] { --c: 127, 166, 201; }     /* Test: steel blue */
-.wb-t4[data-cat='Security'] { --c: 199, 132, 154; } /* Security: dusty rose */
-.wb-t4[data-cat='Ops'] { --c: 207, 174, 98; }       /* Ops: ochre */
+/* Template category palette, v3: muted blues and greens only, nothing that pulls the eye. */
+.wb-t4 { --c: 122, 150, 190; }                 /* Build: dusty blue */
+.wb-t4[data-cat='Review'] { --c: 132, 170, 145; }   /* Review: sage */
+.wb-t4[data-cat='Test'] { --c: 110, 160, 168; }     /* Test: slate teal */
+.wb-t4[data-cat='Security'] { --c: 108, 124, 164; } /* Security: slate blue */
+.wb-t4[data-cat='Ops'] { --c: 118, 148, 118; }       /* Ops: moss */
 [data-icons='tint'] .wb-t4 .wb-t3-tile i[data-i] { filter: none; }
 [data-icons='fill'] .wb-t4 .wb-t3-tile { background: rgb(var(--c)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.15); }
-[data-icons='fill'] .wb-t4 .wb-t3-tile i[data-i] { color: #17120e; }
-.wb-iv-sw.tint { box-shadow: inset 0 0 0 4px var(--muted), inset 0 0 0 10px #d9825b; }
-.wb-iv-sw.fill { background: #d9825b; }
+[data-icons='fill'] .wb-t4 .wb-t3-tile i[data-i] { color: #10151c; }
+.wb-iv-sw.tint { box-shadow: inset 0 0 0 4px var(--muted), inset 0 0 0 10px #7a96be; }
+.wb-iv-sw.fill { background: #7a96be; }
