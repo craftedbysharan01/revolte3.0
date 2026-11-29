@@ -850,9 +850,22 @@
   let paneW = {}
   try { paneW = JSON.parse(localStorage.getItem('revolte.paneW') || '{}') } catch (e) {}
   const savePaneW = () => { try { localStorage.setItem('revolte.paneW', JSON.stringify(paneW)) } catch (e) {} }
+  // The default width of the current layout is also the narrowest it can go: you can only widen it.
+  function defaultPaneW() {
+    const prev = pane.style.getPropertyValue('--pane-w')
+    pane.style.transition = 'none'
+    pane.style.removeProperty('--pane-w')
+    const w = pane.offsetWidth
+    if (prev) pane.style.setProperty('--pane-w', prev)
+    pane.offsetWidth
+    pane.style.transition = ''
+    return w
+  }
   function applyPaneW() {
     const mode = shell.dataset.pane
     if (mode !== 'closed') clearPaneNews()
+    // Widths saved narrower than the default (from before the minimum existed) are dropped.
+    if (paneW[mode] && mode !== 'closed' && paneW[mode] < defaultPaneW()) delete paneW[mode]
     if (paneW[mode] && mode !== 'closed') pane.style.setProperty('--pane-w', paneW[mode] + 'px')
     else pane.style.removeProperty('--pane-w')
   }
@@ -862,14 +875,16 @@
     e.preventDefault()
     const right = pane.getBoundingClientRect().right
     const main = pane.parentElement.getBoundingClientRect()
-    const max = Math.max(360, main.width - 380)
+    const min = defaultPaneW()
+    const max = Math.max(min, main.width - 380)
     shell.classList.add('resizing')
     // Listen on the window, and stop the moment no button is held: a release outside the page
     // (or a lost capture) can never leave the pane stuck to the cursor.
     const move = (ev) => {
       if (!(ev.buttons & 1)) return up()
-      const w = Math.round(Math.min(max, Math.max(320, right - ev.clientX)))
-      paneW[shell.dataset.pane] = w
+      const w = Math.round(Math.min(max, Math.max(min, right - ev.clientX)))
+      if (w <= min) delete paneW[shell.dataset.pane]
+      else paneW[shell.dataset.pane] = w
       pane.style.setProperty('--pane-w', w + 'px')
     }
     function up() {
@@ -893,7 +908,9 @@
   $('#paneResize').addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
     const w = pane.getBoundingClientRect().width + (e.key === 'ArrowLeft' ? 24 : -24)
-    paneW[shell.dataset.pane] = Math.round(Math.max(320, w))
+    const min = defaultPaneW()
+    if (w <= min) delete paneW[shell.dataset.pane]
+    else paneW[shell.dataset.pane] = Math.round(w)
     applyPaneW()
     savePaneW()
   })
