@@ -891,13 +891,23 @@
   const initials = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
   const CATS = ['Build', 'Review', 'Test', 'Security', 'Ops']
   const SORTS = [['popular', 'Most used'], ['new', 'Newest'], ['az', 'Name A–Z'], ['steps', 'Fewest steps']]
+  // Integration-style card: icon tile + name, two-line summary, divider, one clear action.
   function tplCard(t) {
     const steps = t.nodes()
-    return `<button class="wb-tc" data-tpl="${t.id}" data-cat="${t.tag}">
-      <span class="wb-tc-steps" aria-hidden="true">${steps.map((n) => `<i class="wb-tc-step">${ic(nodeIcon(n), 12)}</i>`).join('')}</span>
-      <b>${esc(t.name)}</b>
-      <small>${esc(t.sub)}</small>
-      <span class="wb-tc-foot"><span class="wb-tc-cat"><i></i>${t.tag}</span><span>${steps.length} steps</span><span>${fmtUses(t.uses)} uses</span><span class="wb-tc-go">Use ${ic('right', 12)}</span></span>
+    const popular = t.uses >= 1500
+    return `<div class="wb-ic" data-cat="${t.tag}">
+      <div class="wb-ic-head"><span class="wb-ic-tile">${ic(nodeIcon(steps[0]), 15)}</span><b>${esc(t.name)}</b>${popular ? `<em class="wb-ic-pop">${ic('w-sparkles', 11)}Popular</em>` : ''}</div>
+      <p>${esc(t.sub)}</p>
+      <div class="wb-ic-foot"><button class="wb-ic-use" data-tpl="${t.id}">${ic('w-plus', 12)}Use template</button><span>${t.tag} · ${steps.length} steps</span></div>
+    </div>`
+  }
+  // Popular shelf: big gradient thumbnails with the flow drawn on top, then a title and a line.
+  function popCard(t) {
+    const steps = t.nodes()
+    return `<button class="wb-pop" data-tpl="${t.id}" data-cat="${t.tag}">
+      <span class="wb-pop-thumb" aria-hidden="true"><span class="wb-pop-flow">${steps.map((n) => `<i>${ic(nodeIcon(n), 16)}</i>`).join('<b></b>')}</span></span>
+      <span class="wb-pop-t">${esc(t.name)}</span>
+      <span class="wb-pop-s">${fmtUses(t.uses)} uses · ${steps.length} steps</span>
     </button>`
   }
   function dd(id, label, value, open, items) {
@@ -907,30 +917,38 @@
     </div>`
   }
   function renderTemplates() {
-    $('#wfxTitle').innerHTML = `<span class="wb-page-t">Templates</span><span class="wb-page-count">${TEMPLATES.length}</span>`
-    $('#wfxActions').innerHTML = `<button class="btn primary" id="wfBlank">${ic('w-plus', 14)}New workflow</button>`
+    $('#wfxTitle').innerHTML = `<span class="wb-page-t">Templates</span>`
+    $('#wfxActions').innerHTML = `<button class="btn secondary" id="wfBlank">${ic('w-plus', 14)}Start from scratch</button>`
     W.cats = W.cats || []
     W.sort = W.sort || 'popular'
     const q = W.q.toLowerCase()
-    let items = TEMPLATES.filter((t) => (!W.cats.length || W.cats.includes(t.tag)) && (!q || (t.name + t.sub + t.by + t.tag).toLowerCase().includes(q)))
-    items = items.slice()
+    let items = TEMPLATES.filter((t) => (!W.cats.length || W.cats.includes(t.tag)) && (!q || (t.name + t.sub + t.by + t.tag).toLowerCase().includes(q))).slice()
     if (W.sort === 'popular') items.sort((a, b) => b.uses - a.uses)
     if (W.sort === 'new') items.reverse()
     if (W.sort === 'az') items.sort((a, b) => a.name.localeCompare(b.name))
     if (W.sort === 'steps') items.sort((a, b) => a.nodes().length - b.nodes().length)
+    const browsing = !q && !W.cats.length
     const catLabel = !W.cats.length ? 'All' : W.cats.length === 1 ? W.cats[0] : `${W.cats.length} selected`
-    body.innerHTML = `<div class="wb-tpls ent">
-        <div class="wb-bar">
-          <label class="wfp-search wb-bar-search">${ic('w-search', 14)}<input id="wfTplQ" placeholder="Search templates" value="${esc(W.q)}" autocomplete="off" /></label>
-          ${dd('cat', 'Category', catLabel, W.dd === 'cat', `<span class="menu-label">Category</span>${CATS.map((c) => `<button type="button" role="menuitemcheckbox" aria-checked="${W.cats.includes(c)}" data-cat-pick="${c}"><span class="wb-dd-box">${ic('check', 11)}</span>${c}<em>${TEMPLATES.filter((t) => t.tag === c).length}</em></button>`).join('')}${W.cats.length ? `<div class="menu-sep"></div><button type="button" data-cat-clear>Clear filter</button>` : ''}`)}
-          ${dd('sort', 'Sort', SORTS.find(([k]) => k === W.sort)[1], W.dd === 'sort', SORTS.map(([k, l]) => `<button type="button" role="menuitemradio" aria-checked="${W.sort === k}" data-sort-pick="${k}">${l}${W.sort === k ? ic('check', 13) : ''}</button>`).join(''))}
-          ${W.cats.length ? `<span class="wb-chipsel">${W.cats.map((c) => `<button class="wb-fchip" data-cat-pick="${c}" aria-label="Remove ${c} filter">${c}${ic('close', 11)}</button>`).join('')}</span>` : ''}
-          <span class="grow"></span>
-          <span class="wb-count-t">${items.length === TEMPLATES.length ? `${items.length} templates` : `${items.length} of ${TEMPLATES.length}`}</span>
+    const pop = TEMPLATES.slice().sort((a, b) => b.uses - a.uses).filter((t, i, a) => a.findIndex((x) => x.tag === t.tag) === i).slice(0, 3)
+    body.innerHTML = `<div class="wb-tpls ref">
+        <div class="wb-hero2">
+          <h1>Workflow templates</h1>
+          <p>Proven flows from Revolte and teams like yours. Open one and make it yours.</p>
+          <label class="wb-hero-search">${ic('w-search', 16)}<input id="wfTplQ" placeholder="Search ${TEMPLATES.length} templates" value="${esc(W.q)}" autocomplete="off" />${W.q ? `<button class="icon-btn" id="wfClearQ2" aria-label="Clear search">${ic('close', 13)}</button>` : '<kbd>/</kbd>'}</label>
         </div>
-        <div class="wb-tc-grid">${
-          items.length ? items.map(tplCard).join('') : `<p class="wb-none">No templates match. <button class="linkish" id="wfClearQ">Clear search and filters</button></p>`
-        }</div>
+        ${browsing ? `<section class="wb-sec"><h2>Popular</h2><div class="wb-pop-row">${pop.map(popCard).join('')}</div></section>` : ''}
+        <section class="wb-sec">
+          <div class="wb-sec-head">
+            <h2>${browsing ? 'All templates' : 'Results'}<span>${items.length}</span></h2>
+            <span class="grow"></span>
+            ${W.cats.length ? `<span class="wb-chipsel">${W.cats.map((c) => `<button class="wb-fchip" data-cat-pick="${c}" aria-label="Remove ${c} filter">${c}${ic('close', 11)}</button>`).join('')}</span>` : ''}
+            ${dd('cat', 'Category', catLabel, W.dd === 'cat', `<span class="menu-label">Category</span>${CATS.map((c) => `<button type="button" role="menuitemcheckbox" aria-checked="${W.cats.includes(c)}" data-cat-pick="${c}"><span class="wb-dd-box">${ic('check', 11)}</span>${c}<em>${TEMPLATES.filter((t) => t.tag === c).length}</em></button>`).join('')}${W.cats.length ? `<div class="menu-sep"></div><button type="button" data-cat-clear>Clear filter</button>` : ''}`)}
+            ${dd('sort', 'Sort', SORTS.find(([k]) => k === W.sort)[1], W.dd === 'sort', SORTS.map(([k, l]) => `<button type="button" role="menuitemradio" aria-checked="${W.sort === k}" data-sort-pick="${k}">${l}${W.sort === k ? ic('check', 13) : ''}</button>`).join(''))}
+          </div>
+          <div class="wb-ic-grid">${
+            items.length ? items.map(tplCard).join('') : `<p class="wb-none">No templates match. <button class="linkish" id="wfClearQ">Clear search and filters</button></p>`
+          }</div>
+        </section>
       </div>`
     hydrate(body)
     hydrate($('#wfxTitle'))
@@ -947,8 +965,16 @@
     $('#wfBlank').onclick = () => openBuilder(true)
     const clr = $('#wfClearQ')
     if (clr) clr.onclick = () => ((W.q = ''), (W.cats = []), renderTemplates())
+    const clr2 = $('#wfClearQ2')
+    if (clr2) clr2.onclick = (e) => (e.preventDefault(), (W.q = ''), renderTemplates(), $('#wfTplQ').focus())
     renderSidebar()
   }
+  // "/" jumps to the template search.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || shell.dataset.app !== 'workflows' || W.view !== 'templates' || e.target.matches('input, textarea')) return
+    e.preventDefault()
+    $('#wfTplQ').focus()
+  })
   document.addEventListener('click', (e) => {
     if (shell.dataset.app !== 'workflows' || W.view !== 'templates') return
     const t = e.target
