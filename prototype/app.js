@@ -860,25 +860,30 @@
   $('#paneResize').addEventListener('pointerdown', (e) => {
     if (shell.dataset.pane === 'closed' || e.button !== 0) return
     e.preventDefault()
-    const handle = e.currentTarget
-    handle.setPointerCapture(e.pointerId)
     const right = pane.getBoundingClientRect().right
     const main = pane.parentElement.getBoundingClientRect()
     const max = Math.max(360, main.width - 380)
     shell.classList.add('resizing')
+    // Listen on the window, and stop the moment no button is held: a release outside the page
+    // (or a lost capture) can never leave the pane stuck to the cursor.
     const move = (ev) => {
+      if (!(ev.buttons & 1)) return up()
       const w = Math.round(Math.min(max, Math.max(320, right - ev.clientX)))
       paneW[shell.dataset.pane] = w
       pane.style.setProperty('--pane-w', w + 'px')
     }
-    const up = () => {
+    function up() {
       shell.classList.remove('resizing')
-      handle.removeEventListener('pointermove', move)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      window.removeEventListener('blur', up)
       savePaneW()
     }
-    handle.addEventListener('pointermove', move)
-    handle.addEventListener('pointerup', up, { once: true })
-    handle.addEventListener('pointercancel', up, { once: true })
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    window.addEventListener('blur', up)
   })
   $('#paneResize').addEventListener('dblclick', () => {
     delete paneW[shell.dataset.pane]
